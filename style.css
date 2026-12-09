@@ -306,6 +306,40 @@ tbody tr:nth-child(even) {
   height: auto;
 }
 
+.figure-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: block;
+  margin: 0 auto;
+}
+
+.figure-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.figure-grid figure {
+  margin: 0;
+}
+
+.figure-grid figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .figure-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .figure-caption {
   margin-top: 10px;
   font-size: 13.5px;
