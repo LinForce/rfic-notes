@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.5 矽基片上電感、變壓器與電容 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a class="active" href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">5.1 片上電感應用與四大損耗</a></li>
+        <li><a href="#s2">5.2 螺旋電感 π 模型與參數估算</a></li>
+        <li><a href="#s3">5.3 Q 值定義與 1-Port / 2-Port 萃取</a></li>
+        <li><a href="#s4">5.4 電感 Q 值提升與進階結構</a></li>
+        <li><a href="#s5">5.5 片上變壓器與功率合成（SCT/PCT）</a></li>
+        <li><a href="#s6">5.6 片上電容與 MOS Varactor</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>Inductor and Capacitor_unlocked.pdf</code><br>
+        共 41 頁
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.5 矽基片上電感、變壓器與電容</h1>
+      <p class="subtitle">對應教材：<code>Inductor and Capacitor_unlocked.pdf</code>（p.1–41）｜CMOS 製程中被動元件的物理損耗、等效模型與品質因子優化</p>
+
+      <h2 id="s1">5.1 片上電感應用與四大損耗機制（p.2–4）</h2>
+      <p>矽基片上電感（On-Chip Inductor）在射頻積體電路（RFIC）中扮演關鍵角色：片上阻抗匹配、壓控振盪器（VCO）之射頻（RF）諧振槽（RF Tank）與 RF 扼流圈（RF Choke）、諧波調諧、濾波器、平衡－不平衡轉換器（Balun）／變壓器、低雜訊放大器（LNA）源極電感退化（Source Degeneration）以及功率分配與相移。</p>
+      <p>然而，標準互補式金氧半（CMOS）矽基板導電性高（低電阻率）且金屬層薄，使得片上螺旋電感面臨<strong>四大損耗機制</strong>：</p>
+      <ol>
+        <li><strong>金屬導線歐姆損耗（Ohmic Loss）</strong>：金屬層截面積有限造成直流電阻。</li>
+        <li><strong>集膚效應（Skin Effect）</strong>：高頻電流集中於導體表面之集膚深度（Skin Depth）$\delta$ 內，且鄰近導線磁場造成電流擁擠（Current Crowding），使高頻串聯電阻劇增。</li>
+        <li><strong>有損矽基板損耗（Substrate Loss）</strong>：高頻電場穿透場氧化層（Field Oxide, FOX）耦合至矽基板產生電阻耗能，且變化磁場在基板中感應渦電流（Eddy Current）。</li>
+        <li><strong>輻射損耗（Radiation Loss）</strong>：在極高頻（毫米波）時顯著。</li>
+      </ol>
+
+      <h2 id="s2">5.2 螺旋電感集總 $\pi$ 型等效模型與估算（p.5–8）</h2>
+      <p>單一螺旋電感通常以著名的 <strong>9-Element $\pi$ 型模型</strong> 描述：串聯支路為理想電感 $L$ 與串聯損耗電阻 $R_s$，跨接兩埠之並聯電容 $C_p$ 代表跨線（Underpass）與匝間電容；兩端對地分別經過氧化層電容 $C_{ox}$ 接至矽基板並聯電阻 $R_{sb}$ 與寄生電容 $C_{sb}$ 所組成的網路（$R_{sb} \parallel C_{sb}$）。</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg">
+          <!-- Port 1 & 2 -->
+          <circle cx="55" cy="70" r="4" fill="#0f3557"/>
+          <text x="26" y="74" font-size="13" font-weight="bold" fill="#0f3557">Port 1</text>
+          <circle cx="585" cy="70" r="4" fill="#0f3557"/>
+          <text x="595" y="74" font-size="13" font-weight="bold" fill="#0f3557">Port 2</text>
+          <!-- Top Cp branch -->
+          <line x1="140" y1="70" x2="140" y2="28" stroke="#1e5b8c" stroke-width="1.8"/>
+          <line x1="140" y1="28" x2="310" y2="28" stroke="#1e5b8c" stroke-width="1.8"/>
+          <line x1="310" y1="16" x2="310" y2="40" stroke="#1e5b8c" stroke-width="2.5"/>
+          <line x1="322" y1="16" x2="322" y2="40" stroke="#1e5b8c" stroke-width="2.5"/>
+          <line x1="322" y1="28" x2="500" y2="28" stroke="#1e5b8c" stroke-width="1.8"/>
+          <line x1="500" y1="28" x2="500" y2="70" stroke="#1e5b8c" stroke-width="1.8"/>
+          <text x="316" y="13" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e5b8c">Cp (匝間與跨線電容)</text>
+          <!-- Main L + Rs branch -->
+          <line x1="55" y1="70" x2="195" y2="70" stroke="#0f3557" stroke-width="2.2"/>
+          <path d="M195,70 Q205,48 215,70 Q225,48 235,70 Q245,48 255,70 Q265,48 275,70" fill="none" stroke="#0f3557" stroke-width="2.2"/>
+          <text x="235" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f3557">L</text>
+          <line x1="275" y1="70" x2="345" y2="70" stroke="#0f3557" stroke-width="2.2"/>
+          <polyline points="345,70 353,58 365,82 377,58 389,82 401,58 409,70" fill="none" stroke="#0f3557" stroke-width="2.2"/>
+          <text x="377" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f3557">Rs</text>
+          <line x1="409" y1="70" x2="585" y2="70" stroke="#0f3557" stroke-width="2.2"/>
+          <!-- Left substrate shunt -->
+          <line x1="140" y1="70" x2="140" y2="96" stroke="#0d9488" stroke-width="2"/>
+          <line x1="126" y1="96" x2="154" y2="96" stroke="#0d9488" stroke-width="2.4"/>
+          <line x1="126" y1="104" x2="154" y2="104" stroke="#0d9488" stroke-width="2.4"/>
+          <text x="162" y="104" font-size="12" font-weight="bold" fill="#0d9488">Cox1</text>
+          <line x1="140" y1="104" x2="140" y2="122" stroke="#0d9488" stroke-width="2"/>
+          <line x1="108" y1="122" x2="172" y2="122" stroke="#b45309" stroke-width="1.8"/>
+          <polyline points="108,122 108,132 100,138 116,144 100,150 116,156 108,162 108,172" fill="none" stroke="#b45309" stroke-width="1.8"/>
+          <text x="72" y="150" font-size="11.5" font-weight="bold" fill="#b45309">Rsb1</text>
+          <line x1="172" y1="122" x2="172" y2="143" stroke="#b45309" stroke-width="1.8"/>
+          <line x1="160" y1="143" x2="184" y2="143" stroke="#b45309" stroke-width="2.2"/>
+          <line x1="160" y1="151" x2="184" y2="151" stroke="#b45309" stroke-width="2.2"/>
+          <line x1="172" y1="151" x2="172" y2="172" stroke="#b45309" stroke-width="1.8"/>
+          <text x="190" y="150" font-size="11.5" font-weight="bold" fill="#b45309">Csb1</text>
+          <line x1="108" y1="172" x2="172" y2="172" stroke="#b45309" stroke-width="1.8"/>
+          <line x1="140" y1="172" x2="140" y2="186" stroke="#334155" stroke-width="2"/>
+          <line x1="126" y1="186" x2="154" y2="186" stroke="#334155" stroke-width="2"/>
+          <line x1="132" y1="191" x2="148" y2="191" stroke="#334155" stroke-width="1.6"/>
+          <!-- Right substrate shunt -->
+          <line x1="500" y1="70" x2="500" y2="96" stroke="#0d9488" stroke-width="2"/>
+          <line x1="486" y1="96" x2="514" y2="96" stroke="#0d9488" stroke-width="2.4"/>
+          <line x1="486" y1="104" x2="514" y2="104" stroke="#0d9488" stroke-width="2.4"/>
+          <text x="522" y="104" font-size="12" font-weight="bold" fill="#0d9488">Cox2</text>
+          <line x1="500" y1="104" x2="500" y2="122" stroke="#0d9488" stroke-width="2"/>
+          <line x1="468" y1="122" x2="532" y2="122" stroke="#b45309" stroke-width="1.8"/>
+          <polyline points="468,122 468,132 460,138 476,144 460,150 476,156 468,162 468,172" fill="none" stroke="#b45309" stroke-width="1.8"/>
+          <text x="430" y="150" font-size="11.5" font-weight="bold" fill="#b45309">Rsb2</text>
+          <line x1="532" y1="122" x2="532" y2="143" stroke="#b45309" stroke-width="1.8"/>
+          <line x1="520" y1="143" x2="544" y2="143" stroke="#b45309" stroke-width="2.2"/>
+          <line x1="520" y1="151" x2="544" y2="151" stroke="#b45309" stroke-width="2.2"/>
+          <line x1="532" y1="151" x2="532" y2="172" stroke="#b45309" stroke-width="1.8"/>
+          <text x="550" y="150" font-size="11.5" font-weight="bold" fill="#b45309">Csb2</text>
+          <line x1="468" y1="172" x2="532" y2="172" stroke="#b45309" stroke-width="1.8"/>
+          <line x1="500" y1="172" x2="500" y2="186" stroke="#334155" stroke-width="2"/>
+          <line x1="486" y1="186" x2="514" y2="186" stroke="#334155" stroke-width="2"/>
+          <line x1="492" y1="191" x2="508" y2="191" stroke="#334155" stroke-width="1.6"/>
+        </svg>
+        <div class="figure-caption">圖 5.1：矽基片上螺旋電感之 9 元件集總 $\pi$ 型等效電路模型（教材 p.7）。</div>
+      </div>
+
+      <p>元件物理近似公式（p.8）：</p>
+      <div class="math-block">
+        $$L \approx \frac{\mu_0 n^2 a^2}{22r - 14a}, \qquad R_s \approx \frac{l}{w \sigma \delta \left(1 - e^{-t/\delta}\right)}, \qquad C_p \approx n w^2 \frac{\epsilon_{ox}}{t_{ox,M1-M2}}, \qquad C_{ox} \approx \frac{1}{2} l w \frac{\epsilon_{ox}}{t_{ox}}$$
+      </div>
+      <p>其中 $\mu_0$ 為真空磁導率、$n$ 為匝數、$a$ 為平均半徑、$r$ 為線圈寬度相關半徑；$l, w, t$ 分別為金屬導線總長、線寬與厚度，$\sigma$ 為金屬導電率，$\delta$ 為集膚深度；$\epsilon_{ox}$ 為氧化層介電常數，$t_{ox,M1-M2}$ 為螺旋金屬層與跨線層（M1–M2）間的氧化層厚度，$t_{ox}$ 為螺旋金屬層至矽基板的氧化層總厚度。</p>
+
+      <h2 id="s3">5.3 品質因子 $Q$ 定義與 1-Port / 2-Port 參數萃取（p.9–14）</h2>
+      <p>品質因子（Quality Factor）定義為 $Q = \omega_0 \dfrac{\text{最大儲能}}{\text{平均功率損耗}}$（$\omega_0$ 為諧振角頻率；串聯諧振 $Q = \frac{\omega_0 L}{R}$、並聯諧振 $Q = \omega_0 R C$，$R, C$ 分別為等效電阻與電容）。對片上電感而言，隨操作角頻率 $\omega = 2\pi f$ 升高，$Q$ 先因感抗 $\omega L$ 增加而上升，但隨後受限於集膚效應、基板損耗與自諧振頻率（Self-Resonant Frequency, SRF），在自諧振點時磁場與電場儲能相等導致淨感抗歸零（$Q = 0$）：</p>
+      <div class="math-block">
+        $$Q = \frac{\omega L}{R_s} \cdot \underbrace{\frac{R_{\text{eq}}}{R_{\text{eq}} + \left[\left(\frac{\omega L}{R_s}\right)^2 + 1\right] R_s}}_{\text{基板損耗因子}} \cdot \underbrace{\left[1 - \frac{R_s^2 (C_p + C_{\text{eq}})}{L} - \omega^2 L (C_p + C_{\text{eq}})\right]}_{\text{自諧振因子（高頻歸零）}}$$
+      </div>
+      <p>其中 $R_{\text{eq}}$ 與 $C_{\text{eq}}$ 分別為氧化層電容 $C_{ox}$ 與矽基板網路（$R_{sb} \parallel C_{sb}$）經串並聯轉換後之等效並聯基板電阻與電容。</p>
+      <h3>由量測／模擬導納參數（$Y$ 參數）萃取有效電感與 $Q$ 值（p.13–14）</h3>
+      <p>下表中 $L_{\text{eff}}$、$R_{\text{eff}}$、$Q_{\text{eff}}$ 分別為萃取出的有效電感、有效串聯電阻與有效品質因子，$f$ 為操作頻率，$y_{11}$ 為埠 2 接地時的單埠輸入導納，$Y_{12}$ 為二埠互導納，$\text{Re}(\cdot)$ 與 $\text{Im}(\cdot)$ 分別取實部與虛部：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>萃取模式</th>
+              <th>適用電路情境</th>
+              <th>$L_{\text{eff}}$</th>
+              <th>$R_{\text{eff}}$</th>
+              <th>$Q_{\text{eff}}$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1-Port（埠 2 接地）</strong></td>
+              <td>單端接電源／接地之電感（如 Tank 或 Shunt 匹配）</td>
+              <td>$\dfrac{\text{Im}(1/y_{11})}{2\pi f}$</td>
+              <td>$\text{Re}(1/y_{11})$</td>
+              <td>$\dfrac{\text{Im}(1/y_{11})}{\text{Re}(1/y_{11})} = -\dfrac{\text{Im}(y_{11})}{\text{Re}(y_{11})}$</td>
+            </tr>
+            <tr>
+              <td><strong>2-Port（串聯傳輸）</strong></td>
+              <td>串聯於訊號路徑或差動應用（觀察 $Y_{12}$）</td>
+              <td>$\dfrac{\text{Im}(-1/Y_{12})}{2\pi f}$</td>
+              <td>$\text{Re}(-1/Y_{12})$</td>
+              <td>$\dfrac{\text{Im}(-1/Y_{12})}{\text{Re}(-1/Y_{12})}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="s4">5.4 片上電感 $Q$ 值提升技術與進階拓樸（p.15–26）</h2>
+      <ul>
+        <li><strong>Multi-level Metal Shunt（多層金屬並聯，p.16）</strong>：以大量導通孔（Via）將上下多層金屬並聯，直接降低串聯電阻 $R_s$；但底層金屬離基板較近會略微增加 $C_{ox}$、降低 SRF。</li>
+        <li><strong>Multi-level Metal Cascade（多層金屬串聯疊層，p.17）</strong>：相同面積下靠層間互感大幅提高電感值，適合小面積需求，但層間電容大、SRF 顯著下降。</li>
+        <li><strong>Patterned Ground Shields（PGS 圖案化接地屏蔽，p.18）</strong>：在電感下方以多晶矽或底層金屬刻出<strong>垂直於電流方向的放射狀開槽</strong>，阻斷電場穿透矽基板（降低電容耦合損耗），同時靠開槽切斷封閉迴路以<strong>防止屏蔽層自身產生渦電流</strong>。</li>
+        <li><strong>Tapered Width（漸變線寬，p.19）</strong>：外圈線寬加寬以減小歐姆損耗，內圈線寬變窄以減小中心強磁場區域的渦流／電流擁擠損耗。</li>
+        <li><strong>製程與材料（p.20, 26）</strong>：採用<strong>厚頂層金屬（Thick Top Metal）</strong>、高導電率<strong>銅（Cu）</strong>取代鋁（Al）、厚氧化層、低相對介電常數（$\epsilon_r$）介質與高電阻率矽基板皆能大幅拉高 $Q$。</li>
+        <li><strong>進階結構（p.21–25）</strong>：<strong>對稱螺旋電感（Symmetric Spiral）</strong>適合差動電路且中心抽頭方便接電源電壓 $V_{DD}$；毫米波頻段常用<strong>Line / Microstrip Inductor</strong> 獲得更高 SRF；<strong>8-Shaped（八字形）電感</strong>兩環磁通方向相反，能自我抵消外部磁場干擾，具極佳電磁相容性（EMC）。</li>
+      </ul>
+
+      <h2 id="s5">5.5 片上變壓器與功率合成技術（p.27–33）</h2>
+      <p>變壓器除阻抗轉換（$Z_1 = (N_1/N_2)^2 Z_2$，其中 $Z_1, Z_2$ 分別為初級與次級阻抗，$N_1, N_2$ 為初級與次級匝數）與單端轉差動（Balun）外，在全整合 CMOS 功率放大器（Power Amplifier, PA）中更是突破低崩潰電壓限制、合成高輸出功率的利器：</p>
+      <ul>
+        <li><strong>Fully Symmetrical 1:1 Transformer（p.28–29）</strong>：兩組線圈對稱交錯繞製，降低相位／振幅不平衡。</li>
+        <li><strong>Series-Combining Transformer（SCT，串聯功率合成，p.30–31）</strong>：多個差動 PA 驅動各自初級線圈，次級線圈<strong>串聯</strong>將電壓相加，適合低負載阻抗升壓輸出。</li>
+        <li><strong>Parallel-Combining Transformer（PCT，並聯功率合成，p.30, 32）</strong>：次級線圈<strong>並聯</strong>將電流相加，降低次級電感與高頻損耗。</li>
+        <li><strong>Concentric Vortical Transformer（p.33）</strong>：同心渦旋結構以提升耦合係數 $k$ 並縮小面積。</li>
+      </ul>
+
+      <h2 id="s6">5.6 片上電容與金氧半可變電容（MOS Varactor）（p.34–41）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>元件類型</th>
+              <th>結構與特點</th>
+              <th>優缺點與典型應用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MOS Capacitor（金氧半電容）</strong>（p.34）</td>
+              <td>利用閘極（Gate）氧化層（閘源極電壓大於臨界電壓 $V_{GS}&gt;V_{th}$ 時形成反轉層）</td>
+              <td>單位面積電容密度最高，但具明顯電壓相依性（非線性）與通道電阻損耗，常用作電源去耦合</td>
+            </tr>
+            <tr>
+              <td><strong>MIM Capacitor</strong>（p.36）</td>
+              <td>金屬－絕緣層－金屬（Metal-Insulator-Metal）平行板電容（$C=\epsilon A/d$，$\epsilon$ 為絕緣層介電常數、$A$ 為極板面積、$d$ 為板間距離），使用專屬薄高介電絕緣層</td>
+              <td>線性度佳、$Q$ 值高、對基板寄生電容小；但需額外光罩成本</td>
+            </tr>
+            <tr>
+              <td><strong>MOM / Rotative Capacitor</strong>（p.37–38）</td>
+              <td>金屬－氧化層－金屬（Metal-Oxide-Metal）利用多層金屬間指叉（Finger）側向電容</td>
+              <td>無須額外光罩，隨先進製程金屬間距微縮電容密度自然提升，線性度與匹配度極佳</td>
+            </tr>
+            <tr>
+              <td><strong>Inversion-mode pMOS Varactor</strong>（p.39）</td>
+              <td>P 型金氧半電晶體（pMOS）之汲極與源極相接（$D=S$），基底（$B$）接最高電位（若 $D=S=B$ 則電容－電壓 C-V 曲線非單調，不可直接用於 VCO 調頻）</td>
+              <td>單調 C-V 曲線，可用於 VCO 調頻</td>
+            </tr>
+            <tr>
+              <td><strong>Accumulation-mode MOS Varactor (A-MOS)</strong>（p.40–41）</td>
+              <td>N 型金氧半（nMOS）結構置於 N 型井（N-well）中，操作在空乏區與累積區之間</td>
+              <td><strong>較高 $Q$ 值與更寬調頻範圍</strong>，為現代 CMOS 電感－電容壓控振盪器（LC-VCO）最主流的可變電容（需權衡調頻範圍與壓控靈敏度 $K_{\text{VCO}}$ 導致的相位雜訊）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能畫出螺旋電感 9 元件 $\pi$ 型等效電路，並說明 $R_s, C_p, C_{ox}, R_{sb}, C_{sb}$ 各代表什麼物理效應。</li>
+        <li>能由 1-Port $y_{11}$ 與 2-Port $Y_{12}$ 寫出 $L_{\text{eff}}, R_{\text{eff}}, Q_{\text{eff}}$ 萃取公式。</li>
+        <li>能解釋 PGS 為何要開槽（切斷渦電流），以及 Tapered Width、銅厚金屬、8-Shaped 電感的物理優勢。</li>
+        <li>清楚區分 MIM、MOM 電容，以及 Inversion-mode 與 Accumulation-mode MOS Varactor 的差異。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="ch04_matching.html">← 上一章：Ch.4 阻抗匹配設計</a>
+        <a href="ch06_rf_amplifier.html">下一章：Ch.6 RF 電晶體放大器設計 →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

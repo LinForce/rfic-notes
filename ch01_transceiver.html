@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.1 RF 收發機架構與系統指標 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a class="active" href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">1.1 系統效能指標與調變</a></li>
+        <li><a href="#s2">1.2 靈敏度、SFDR 與 Link Budget</a></li>
+        <li><a href="#s3">1.3 收發機方塊圖與濾波挑戰</a></li>
+        <li><a href="#s4">1.4 早期架構與超外差接收機</a></li>
+        <li><a href="#s5">1.5 鏡像抑制接收機（Hartley / Weaver）</a></li>
+        <li><a href="#s6">1.6 零中頻（Homodyne）六大難題</a></li>
+        <li><a href="#s7">1.7 Low-IF 與雙頻接收機</a></li>
+        <li><a href="#s8">1.8 發射機架構與 CMOS 演進</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>RF Transceiver_slide_rev_6.1_unlocked.pdf</code><br>
+        共 58 頁
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.1 RF 收發機架構與系統效能指標</h1>
+      <p class="subtitle">對應教材：<code>RF Transceiver_slide_rev_6.1_unlocked.pdf</code>（p.1–58）｜從系統規格反推 RFIC 電路設計需求</p>
+
+      <h2 id="s1">1.1 系統效能指標與數位調變（p.2–6）</h2>
+      <p>現代無線 RF（射頻，Radio Frequency）通訊使用數位調變，如 BPSK（二元相移鍵控，Binary Phase-Shift Keying）、4-QAM、16-QAM 乃至 1K/2K/4K-QAM（正交振幅調變，Quadrature Amplitude Modulation），將多個位元（bits）映射到 I/Q（同相／正交，In-phase / Quadrature）平面上的符元（Symbols）。階數越高（如 4096-QAM），星座點間距越密，對收發機的<strong>雜訊、相位雜訊、I/Q 不匹配與非線性失真</strong>要求就越嚴苛。</p>
+
+      <h3>誤差向量幅度（Error Vector Magnitude, EVM）</h3>
+      <p>EVM 衡量實際接收／發射符元位置與理想星座點之間的向量誤差，通常以百分比或 dB（分貝，decibel）表示：</p>
+      <div class="math-block">
+        $$\text{EVM}(\%) = \sqrt{\frac{E\{|e|^2\}}{E\{|a|^2\}}} \times 100\%, \qquad \text{EVM}(\text{dB}) = 20\log_{10}\!\left(\frac{\text{EVM}(\%)}{100}\right)$$
+      </div>
+      <p>其中 $E\{\cdot\}$ 為統計期望值（平均）、$e$ 為誤差向量、$a$ 為理想參考向量。例如 $\text{EVM} = 1\%$ 對應 $-40\text{ dB}$；高階 QAM（如 Wi-Fi 6/7 1024-QAM/4096-QAM）常要求 EVM 低於 $-35$ 至 $-38\text{ dB}$。</p>
+
+      <h3>鄰道功率比（ACPR / ACLR）</h3>
+      <p>鄰道洩漏比（Adjacent Channel Power/Leakage Ratio）衡量因發射機（特別是 PA，功率放大器 Power Amplifier）非線性造成頻譜再生（Spectral Regrowth）而洩漏到相鄰頻道的相對功率：</p>
+      <div class="math-block">
+        $$\text{ACPR / ACLR} = 10\log_{10}\!\left(\frac{P_{\text{adj}}}{P_{\text{ch}}}\right)\ [\text{dBc}]$$
+      </div>
+      <p>其中 $P_{\text{adj}}$ 為洩漏至相鄰頻道的功率、$P_{\text{ch}}$ 為目標主頻道傳送功率，單位 $\text{dBc}$ 表示相對於載波（主頻道）功率的分貝值。實務上會同時量測上／下相鄰頻道（ACLR1）與隔道（ACLR2, Alternate Channel）。</p>
+
+      <h2 id="s2">1.2 接收機靈敏度、動態範圍與 Link Budget（p.7–12）</h2>
+      <h3>靈敏度（Sensitivity）與無雜散動態範圍（SFDR）</h3>
+      <p>接收機靈敏度定義為在 IF（中頻，Intermediate Frequency）／解調端達到指定最低訊雜比 $\text{SNR}_{\min}$（Minimum Signal-to-Noise Ratio）所需的最小輸入訊號功率。在室溫 $T = 290\text{ K}$（絕對溫度）與波茲曼常數 $k = 1.38\times 10^{-23}\text{ J/K}$ 下，熱雜訊底（Thermal Noise Floor）為 $kT \approx -174\text{ dBm/Hz}$（$\text{dBm}$ 為相對於 $1\text{ mW}$ 的功率分貝）：</p>
+      <div class="math-block">
+        $$\text{Sensitivity}\ [\text{dBm}] = -174\text{ dBm/Hz} + 10\log_{10} B + \text{NF} + \text{SNR}_{\min}$$
+      </div>
+      <p>其中 $B$ 為訊號頻道頻寬（單位 $\text{Hz}$）、$\text{NF}$ 為接收機雜訊指數（Noise Figure，單位 $\text{dB}$）。另一方面，接收機可承受的最大輸入雙音干擾（使三階交互調變產物 IMD3，Third-Order Intermodulation Distortion 剛好不超過等效輸入雜訊底 $F_{\text{in}} = -174 + 10\log_{10}B + \text{NF}$）稱為無雜散輸入功率 $P_{\text{in,SF}}$，進而定義 <strong>SFDR（Spurious-Free Dynamic Range）</strong>：</p>
+      <div class="math-block">
+        $$P_{\text{in,SF}} = \frac{2\,\text{IIP}_3 + F_{\text{in}}}{3}, \qquad \text{SFDR} = P_{\text{in,SF}} - \text{Sensitivity} = \frac{2}{3}(\text{IIP}_3 - F_{\text{in}}) - \text{SNR}_{\min}$$
+      </div>
+      <p>其中 $\text{IIP}_3$ 為輸入三階截斷點（Input Third-Order Intercept Point，單位 $\text{dBm}$），用以量化接收機的三階線性度。</p>
+
+      <h3>通訊鏈路預算（Link Budget）與自由空間路徑損耗（FSPL）</h3>
+      <p>由修正版 Friis 傳輸公式，接收天線收到的功率 $P_r$ 與收發距離 $d$ 平方成反比、與載波頻率 $f$ 平方成反比：</p>
+      <div class="math-block">
+        $$P_r = P_t G_t G_r \left(\frac{\lambda}{4\pi d}\right)^2, \qquad \text{FSPL} = \left(\frac{4\pi d}{\lambda}\right)^2 = \left(\frac{4\pi d f}{c}\right)^2$$
+      </div>
+      <p>其中 $P_t$ 為發射功率、$G_t, G_r$ 分別為發射與接收天線增益、$\lambda$ 為電磁波波長、$c \approx 3\times 10^8\text{ m/s}$ 為真空光速。</p>
+
+      <h3>選擇度（Selectivity）與形狀因子（Shape Factor, SF）</h3>
+      <p>選擇度衡量接收機抑制鄰道干擾的能力，主要由濾波器決定，以止帶與通帶寬度比值（Shape Factor）量化，越接近 1 代表濾波器滾降越陡峭：</p>
+      <div class="math-block">
+        $$\text{SF}_{3\text{dB}} = \frac{\text{BW}_{-60\text{dB}}}{\text{BW}_{-3\text{dB}}}, \qquad \text{SF}_{6\text{dB}} = \frac{\text{BW}_{-60\text{dB}}}{\text{BW}_{-6\text{dB}}}$$
+      </div>
+      <p>其中 $\text{BW}_{-60\text{dB}}$ 為濾波器響應衰減 $60\text{ dB}$ 處之止帶寬度，$\text{BW}_{-3\text{dB}}$ 與 $\text{BW}_{-6\text{dB}}$ 分別為衰減 $3\text{ dB}$ 與 $6\text{ dB}$ 處之通帶寬度。</p>
+
+      <h2 id="s3">1.3 收發機方塊與高頻濾波挑戰（p.13–16）</h2>
+      <p>典型無線收發機包含五大子系統：<strong>Front-end</strong>（開關 Switch、雙工器 Diplexer/Duplexer）、<strong>Receiver</strong>（LNA 低雜訊放大器、Mixer 混頻器、VGA 可變增益放大器、Balun 平衡－不平衡轉換器、SAW 表面聲波濾波器／Baseband 基頻濾波器）、<strong>Transmitter</strong>（PA 功率放大器、Pre-amp 前置放大器、Mixer、Filter）、<strong>Frequency Synthesizer</strong>（PLL 鎖相迴路、PFD 相位頻率偵測器、VCO 壓控振盪器、Divider 除頻器）與 <strong>ADC/DAC</strong>（類比數位／數位類比轉換器）。</p>
+
+      <div class="callout example">
+        <div class="callout-title">為何不能直接在 RF 前端做頻道選擇濾波？（教材 p.16 例題）</div>
+        <p>假設載波 $f_c = 950\text{ MHz}$，單一頻道頻寬 $\text{BW} = 200\text{ kHz}$（如 GSM），若直接在 RF 端濾出單一頻道，濾波器品質因子需高達：</p>
+        $$Q = \frac{f_c}{\text{BW}} = \frac{950\text{ MHz}}{200\text{ kHz}} = 4750$$
+        <p>這在積體電路甚至多數離散元件上皆不可行！因此實務上必須先在 RF 前端做<strong>頻帶選擇（Band Selection）</strong>（例如 $\text{BW} = 25\text{ MHz} \Rightarrow Q = 950/25 = 38$），擋掉頻帶外強干擾，再<strong>降頻（Down-conversion）</strong>至中頻或基頻進行高選擇度的<strong>頻道選擇（Channel Selection）</strong>。</p>
+      </div>
+
+      <h2 id="s4">1.4 早期架構與超外差接收機（p.17–28）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>接收機架構</th>
+              <th>核心原理</th>
+              <th>優點</th>
+              <th>缺點與瓶頸</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Regenerative</strong>（再生式）</td>
+              <td>單一放大器加正回授（透過調諧電路 $L_2C_2$）工作在振盪臨界點下方，提升增益與等效 $Q$</td>
+              <td>只需單一主動元件、電路極簡、靈敏度不錯</td>
+              <td>不同頻率需重調回授量；易振盪並干擾鄰近接收機</td>
+            </tr>
+            <tr>
+              <td><strong>Super-regenerative</strong>（超再生式）</td>
+              <td>正回授搭配 Quenching Oscillator 週期性啟停振盪；外部訊號越強，起振越早</td>
+              <td>極高增益與低功耗</td>
+              <td>選擇度極差（任何注入訊號都可能觸發提前起振）</td>
+            </tr>
+            <tr>
+              <td><strong>High-speed ADC / SDR</strong>（軟體定義無線電）</td>
+              <td>直接在 RF 端取樣，由可程式化 DSP（數位訊號處理器）完成濾波與解調</td>
+              <td>極高彈性，可支援多標準</td>
+              <td>取樣率極高且需 $>100\text{ dB}$ 動態範圍（量化訊雜比 $\text{SQNR}=6.02n+1.78\text{ dB}$，其中 $n$ 為解析度位元數 $\Rightarrow$ 至少 16-bit 以上 ADC），功耗過高</td>
+            </tr>
+            <tr>
+              <td><strong>Superheterodyne</strong>（超外差）</td>
+              <td>透過 Mixer 將 RF 降頻至固定中頻角頻率 $\omega_{\text{IF}} = |\omega_{\text{RF}} - \omega_{\text{LO}}|$（其中 $\omega = 2\pi f$，$\omega_{\text{RF}}$ 為射頻訊號角頻率、$\omega_{\text{LO}}$ 為本地振盪器 LO 角頻率）再濾波放大</td>
+              <td>靈敏度與選擇度極佳、效能最穩定</td>
+              <td>需外接高 $Q$ Image-Reject / IF 濾波器，不利單晶片整合；存在 Image 與 Half-IF 問題</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>鏡像干擾（Image Problem）與高低邊注入</h3>
+      <p>混頻器無法區分位於 LO 兩側且距離皆為 $\omega_{\text{IF}}$ 的兩個頻率，因此鏡像頻率 $\omega_{\text{IM}}$ 會與目標訊號重疊在同一個 IF 頻帶中：</p>
+      <div class="math-block">
+        $$\text{High-side injection }(\omega_{\text{LO}}>\omega_{\text{RF}}):\quad \omega_{\text{IM}} = \omega_{\text{LO}} + (\omega_{\text{LO}} - \omega_{\text{RF}}) = \omega_{\text{RF}} + 2\omega_{\text{IF}}$$
+        $$\text{Low-side injection }(\omega_{\text{LO}}<\omega_{\text{RF}}):\quad \omega_{\text{IM}} = \omega_{\text{LO}} - (\omega_{\text{RF}} - \omega_{\text{LO}}) = \omega_{\text{RF}} - 2\omega_{\text{IF}}$$
+      </div>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f3557"/>
+            </marker>
+          </defs>
+          <!-- Axis -->
+          <line x1="40" y1="145" x2="720" y2="145" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="725" y="150" font-size="13" fill="#334155">f</text>
+          <!-- Desired RF -->
+          <rect x="210" y="70" width="42" height="75" fill="#0d9488" opacity="0.25" stroke="#0d9488" stroke-width="2"/>
+          <text x="231" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">Desired RF</text>
+          <text x="231" y="165" text-anchor="middle" font-size="13" fill="#0f3557">ω_RF</text>
+          <!-- Half-IF -->
+          <line x1="315" y1="95" x2="315" y2="145" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="315" y="88" text-anchor="middle" font-size="12" fill="#b45309">Half-IF</text>
+          <text x="315" y="165" text-anchor="middle" font-size="11.5" fill="#b45309">(ω_RF+ω_LO)/2</text>
+          <!-- LO -->
+          <line x1="400" y1="45" x2="400" y2="145" stroke="#0f3557" stroke-width="3"/>
+          <polygon points="400,38 394,50 406,50" fill="#0f3557"/>
+          <text x="400" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f3557">LO</text>
+          <text x="400" y="165" text-anchor="middle" font-size="13" fill="#0f3557">ω_LO</text>
+          <!-- Image -->
+          <rect x="548" y="55" width="42" height="90" fill="#dc2626" opacity="0.22" stroke="#dc2626" stroke-width="2"/>
+          <text x="569" y="47" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">Image</text>
+          <text x="569" y="165" text-anchor="middle" font-size="13" fill="#b91c1c">ω_IM</text>
+          <!-- Distance brackets -->
+          <line x1="231" y1="120" x2="395" y2="120" stroke="#475569" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="313" y="114" text-anchor="middle" font-size="12" fill="#334155">ω_IF</text>
+          <line x1="405" y1="120" x2="569" y2="120" stroke="#475569" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="487" y="114" text-anchor="middle" font-size="12" fill="#334155">ω_IF</text>
+          <!-- IF Filter rolloff -->
+          <path d="M 140 145 Q 231 20 330 145" fill="none" stroke="#1e5b8c" stroke-width="1.8" stroke-dasharray="6 4"/>
+          <text x="155" y="48" font-size="12" fill="#1e5b8c">Image-Reject Filter 響應</text>
+        </svg>
+        <div class="figure-caption">圖 1.1：高邊注入超外差接收機之目標訊號、Half-IF 干擾源、LO 與 Image 頻率關係。$\omega_{\text{IF}}$ 越大越易濾除 Image，但越難濾除鄰道干擾。</div>
+      </div>
+
+      <h3>中頻頻率選擇的兩難與雙次降頻（Double Conversion）</h3>
+      <ul>
+        <li><strong>靈敏度 vs 選擇度權衡（p.25）</strong>：選<strong>高 IF</strong> 可把 Image 推遠，讓前端 Image-Reject Filter 輕鬆濾除鏡像；但高 IF 卻使中頻頻道濾波器難以實現高 $Q$ 值，無法有效抑制緊鄰頻道的干擾（選擇度下降）。選<strong>低 IF</strong> 則剛好相反。</li>
+        <li><strong>Half-IF 問題（p.24）</strong>：位於 $\frac{\omega_{\text{RF}}+\omega_{\text{LO}}}{2}$ 的干擾源會與 LO 的二次諧波混頻落入 IF，或先降頻至 $\omega_{\text{IF}}/2$ 後經由基頻二階非線性失真倍頻落回 $\omega_{\text{IF}}$。解方為降低二階失真與加強 Half-IF 頻段衰減。</li>
+        <li><strong>雙次降頻超外差（p.27–28）</strong>：第一級先降到高 IF 解決鏡像問題，第二級再降到低 IF 解決鄰道選擇度（但須注意二次鏡像 Secondary Image 問題）。若採固定 LO1 + 可變 LO2，LO1 可獲更佳相位雜訊，但 LO2 寬調頻較難；實務常見可變 LO1 + 固定 LO2。</li>
+      </ul>
+
+      <h2 id="s5">1.5 鏡像抑制接收機：Hartley 與 Weaver（p.29–38）</h2>
+      <p>若不想依賴體積龐大的外接 SAW Image-Reject Filter，可利用正交混頻（$\cos\omega_{\text{LO}}t$ 與 $\sin\omega_{\text{LO}}t$，其中 $t$ 為時間）在相位域將目標訊號同相相加、鏡像訊號反相抵消：</p>
+      <ul>
+        <li><strong>Hartley 架構（p.31–36）</strong>：正交混頻後經過 LPF（低通濾波器，Low-Pass Filter），對其中一路施加 $90^\circ$ 相移（常用 RC–CR 電阻電容多相濾波器，一路 $+45^\circ$、一路 $-45^\circ$）再相加減。缺點是 RC 相移網路對製程變異敏感、帶來訊號衰減與雜訊，且僅在窄頻精確達到 $90^\circ$。</li>
+        <li><strong>Weaver 架構（p.37–38）</strong>：用<strong>第二級正交混頻（角頻率 $\omega_{\text{LO2}}$）</strong>取代 RC 相移器，克服 RC 損耗與寬頻相移誤差；但會引入類似雙次超外差的二次鏡像（Secondary Image）問題，可將第一級 LPF 改為 BPF（帶通濾波器，Band-Pass Filter）或直接降頻至基頻改善。</li>
+      </ul>
+
+      <h3>鏡像抑制比（Image Rejection Ratio, IRR）推導（p.35–36）</h3>
+      <p>將 I/Q 兩路所有的增益誤差（$\Delta A/A$，相對振幅不匹配）與相位誤差（$\Delta\theta$，單位 rad 弧度）集中等效到 LO 訊號上，當誤差很小時：</p>
+      <div class="math-block">
+        $$\text{IRR} = \frac{(P_{\text{im}}/P_{\text{sig}})_{\text{out}}}{(P_{\text{im}}/P_{\text{sig}})_{\text{in}}} \approx \frac{(\Delta A / A)^2 + (\Delta\theta)^2}{4}$$
+      </div>
+      <p>其中 $P_{\text{im}}$ 與 $P_{\text{sig}}$ 分別為鏡像訊號功率與目標訊號功率，下標 $\text{in}$、$\text{out}$ 代表系統輸入端與輸出端。</p>
+      <div class="callout pitfall">
+        <div class="callout-title">工程直覺：IRR 的物理極限</div>
+        <p>即使只有 $1^\circ$（$\approx 0.0175\text{ rad}$）的相位誤差或 $2\%$ 的振幅誤差，IRR 也只剩約 $-40\text{ dB}$。因此片上 Hartley/Weaver 架構通常只能做到 <strong>30–40 dB</strong> 的鏡像抑制（對應 $0.2\text{–}0.6\text{ dB}$ 增益誤差與 $1^\circ\text{–}5^\circ$ 相位誤差）。</p>
+      </div>
+
+      <h2 id="s6">1.6 零中頻／直接降頻接收機（Homodyne / Zero-IF / DCR）（p.39–46）</h2>
+      <p>直接轉換接收機（DCR, Direct-Conversion Receiver）令 $\omega_{\text{LO}} = \omega_{\text{RF}}$，直接將 RF 訊號降頻至 DC（直流／基頻，Direct Current）。由於 $\omega_{\text{IF}} = 0$，鏡像頻率就是訊號本身，<strong>完全消除外接 Image-Reject Filter</strong>，極度適合單晶片 CMOS（互補式金氧半導體）整合；但須面對六大經典難題：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>問題</th>
+              <th>物理成因</th>
+              <th>工程對策</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. DC Offset</strong>（最棘手）</td>
+              <td>LO 洩漏至 LNA 輸入再自混頻（Self-mixing）、強干擾自混頻、LO 工作週期非 50%；訊號僅 $\sim 30\,\mu\text{V}_{\text{rms}}$（均方根微伏），LO 洩漏可達 $10\text{ mV}$，足以飽和基頻放大器</td>
+              <td>AC（交流）耦合（轉角頻率需 $&lt; 0.1\%$ 資料率，電容大）、DC-free 編碼、數位/類比 DC 消除迴路、次諧波混頻（Sub-harmonic DCR）</td>
+            </tr>
+            <tr>
+              <td><strong>2. I/Q Mismatch</strong></td>
+              <td>非對稱調變訊號必須做正交降頻，I/Q 增益與相位誤差造成星座圖扭曲與跨通道串擾</td>
+              <td>典型要求增益誤差 $&lt;1\text{ dB}$、相位誤差 $&lt;5^\circ$（$5^\circ$ 在 DCR 僅損約 $1\text{ dB}$ SNR，遠比 Image-Reject 寬鬆）</td>
+            </tr>
+            <tr>
+              <td><strong>3. Even-Order Distortion（IM2，二階交互調變）</strong></td>
+              <td>兩個帶內干擾 $\omega_1, \omega_2$ 經 LNA 或 Mixer 二階非線性產生 $\omega_2-\omega_1$ 直接落入基頻 DC 附近</td>
+              <td>全面採用<strong>差動電路（Differential Circuits）</strong>與高對稱佈局以提升輸入二階截斷點 IIP2（Input Second-Order Intercept Point）</td>
+            </tr>
+            <tr>
+              <td><strong>4. Flicker ($1/f$) Noise</strong></td>
+              <td>降頻後訊號緊鄰 DC，CMOS 的 $1/f$ 雜訊在低頻（如 10 Hz–200 kHz）可比熱雜訊高出 16.9 dB（p.45 算例）</td>
+              <td>加大混頻器／基頻電晶體閘極面積（通道寬度 $W$ 與長度 $L$ 之乘積 $WL$）、採用無直流電流的被動混頻器、適度提高前級增益</td>
+            </tr>
+            <tr>
+              <td><strong>5. LO Leakage / Spurious Emission</strong></td>
+              <td>LO 訊號反漏至天線輻射出去，干擾鄰近接收機</td>
+              <td>提高 Mixer LO-RF 隔離度、增加 LNA 反向隔離度、降低基板耦合</td>
+            </tr>
+            <tr>
+              <td><strong>6. Isolation / Stability</strong></td>
+              <td>全系統高達 $10^{12}$ 功率增益集中於同一頻帶，微小寄生回授即可能起振</td>
+              <td>嚴格輸入/輸出隔離、差動架構與電源去耦合</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="s7">1.7 Low-IF 與雙頻接收機（p.47–51）</h2>
+      <ul>
+        <li><strong>Low-IF Receiver（p.47）</strong>：將 LO 設在略偏離目標訊號處（通常 1–2 個頻道寬），避開 DC Offset、$1/f$ 雜訊與 IM2 問題；代價是必須抑制相鄰頻道的鏡像，需使用非對稱複數濾波器（Asymmetric Poly-phase Filter），且會帶來插入損耗。</li>
+        <li><strong>Dual-Band Receiver（p.49–51）</strong>：例如 Razavi 利用 Weaver 架構將 $\omega_{\text{LO1}}$ 置於 900 MHz 與 1.8 GHz 兩頻帶正中央，切換第二級加減號即可選擇頻帶；Hashemi/Hajimiri 則提出 Concurrent Dual-Band LNA 同時接收雙頻。</li>
+      </ul>
+
+      <h2 id="s8">1.8 發射機架構與 CMOS 收發機演進（p.52–58）</h2>
+      <p>發射機（TX, Transmitter）較不在意雜訊與選擇度，核心考量在於<strong>調變型態（恆定包絡 Constant Envelope 如 GMSK 高斯最小頻移鍵控 vs 變動包絡如 QAM）、頻譜效率與 PA 功率效率權衡</strong>，以及滿足 EVM 與 ACPR 規範：</p>
+      <ul>
+        <li><strong>Direct Conversion TX（p.53）</strong>：調變與升頻合一、雜散少；最大致命傷是<strong>PA 強輸出洩漏回 VCO 造成 Injection Pulling / Locking</strong>（因 PA 與 VCO 同頻）。</li>
+        <li><strong>Offset LO（p.54）</strong>：將兩個不同頻率的 VCO 混頻相加／相減產生載波，使任一 VCO 頻率皆遠離 PA 輸出頻率，避免 Pulling。</li>
+        <li><strong>Two-Step TX（p.55）</strong>：先在較低頻率做正交調變（I/Q 匹配度更佳），再升頻至 RF，並以第二級 BPF 抑制 50–60 dB 雜散。</li>
+        <li><strong>Offset-PLL TX（p.56）</strong>：利用 PLL 作為極窄頻追蹤濾波器，大幅降低帶外雜訊（無須高損耗外接 TX SAW Filter），非常適合恆定包絡調變（如 GSM）。</li>
+      </ul>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能寫出 Sensitivity、SFDR、FSPL、IRR 的完整公式，並能做 dB 與線性值換算。</li>
+        <li>能用 $Q = f_c/\text{BW}$ 解釋為何 RF 端只做 Band Selection，降頻後才做 Channel Selection。</li>
+        <li>能區分 High-side / Low-side Injection 的 Image 頻率，以及高 IF vs 低 IF 的選擇度／鏡像權衡。</li>
+        <li>能完整列舉 Zero-IF（Homodyne）六大問題及其對應電路解決方案。</li>
+        <li>能解釋為何 Direct-Conversion TX 會發生 PA Pulling，以及 Offset LO / Two-Step / Offset-PLL 如何化解。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="index.html">← 回課程總覽</a>
+        <a href="ch02_transmission_line.html">下一章：Ch.2 傳輸線理論基礎 →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

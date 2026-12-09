@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.4 阻抗匹配網路設計 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a class="active" href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">4.1 阻抗匹配目的與原則</a></li>
+        <li><a href="#s2">4.2 L 型二元件匹配與禁區</a></li>
+        <li><a href="#s3">4.3 頻率響應、節點 Qn 與頻寬</a></li>
+        <li><a href="#s4">4.4 T 型與 π 型三元件匹配</a></li>
+        <li><a href="#s5">4.5 兩段微帶線＋並聯電容</a></li>
+        <li><a href="#s6">4.6 單支節與平衡支節匹配</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>Matching_unlocked.pdf</code><br>
+        共 45 頁
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.4 阻抗匹配網路設計</h1>
+      <p class="subtitle">對應教材：<code>Matching_unlocked.pdf</code>（p.1–45）｜從集總 L/T/π 網路到微帶線與平衡支節（Balanced Stub）</p>
+
+      <h2 id="s1">4.1 阻抗匹配的目的與基本原則（p.2）</h2>
+      <p>阻抗匹配網路在指定頻段內將任意阻抗轉換至目標阻抗，其五大工程目的為：<strong>最大化功率傳輸（Maximum Power Transfer）、最小化雜訊影響（LNA 低雜訊放大器雜訊匹配）、最大化效率（PA 功率放大器 Load-Pull）、提升線性度與維持系統穩定度</strong>。</p>
+      <p>設計前務必先確認方向：若從訊號源阻抗 $Z_S$ 往負載看，目標是讓輸入阻抗達到複數共軛匹配 $Z_{\text{in}} = Z_S^*$（上標 $*$ 表示複數共軛）；若從負載阻抗 $Z_L$ 往訊號源回看，目標則是輸出阻抗 $Z_{\text{out}} = Z_L^*$。</p>
+
+      <h2 id="s2">4.2 L 型二元件匹配與禁區（p.3–13）</h2>
+      <p>L 型網路包含一顆串聯電抗與一顆並聯電納，由電感 $L$ 與電容 $C$ 組成，共有 8 種可能的拓樸（先串後並／先並後串 × LL/LC/CL/CC）。對於固定拓樸，Smith Chart 上會有<strong>禁區（Forbidden Region，p.12）</strong>表示該特定拓樸無法到達參考特性阻抗 $Z_0$，此時改換另一組拓樸即可。</p>
+
+      <h3>系統化 Smith Chart 設計步驟（p.8）</h3>
+      <ol>
+        <li>將訊號源阻抗 $z_S = Z_S/Z_0$ 與負載共軛目標 $z_L^*$（或正規化負載 $z_L = Z_L/Z_0$ 與 $z_S^*$）標示於 Smith Chart。</li>
+        <li>通過起點畫出其<strong>等正規化電阻圓（$r$）與等正規化電導圓（$g$）</strong>；通過終點亦畫出其等 $r$ 圓與等 $g$ 圓。</li>
+        <li>找出兩組圓的<strong>所有交點</strong>：交點個數即代表可行 L 型解的個數。</li>
+        <li>沿圓弧讀取正規化電抗變化量 $\Delta x$（串聯）與正規化電納變化量 $\Delta b$（並聯），換算實際串聯（下標 $\text{ser}$）與並聯（下標 $\text{sh}$）電感／電容值（其中 $\omega = 2\pi f$ 為角頻率）：
+          $$L_{\text{ser}} = \frac{\Delta x \cdot Z_0}{\omega}, \quad C_{\text{ser}} = \frac{-1}{\omega Z_0 \Delta x}, \quad C_{\text{sh}} = \frac{\Delta b}{\omega Z_0}, \quad L_{\text{sh}} = \frac{-Z_0}{\omega \Delta b}$$
+        </li>
+        <li><strong>多解取捨原則（p.13）</strong>：考量元件數值是否合理、DC（直流）偏壓導通／DC Block（隔直）需求、低頻穩定度、以及低通／高通／帶通頻率響應。</li>
+      </ol>
+
+      <div class="callout example">
+        <div class="callout-title">教材例題 1（p.4–7）：發射器 $Z_T = 150+j75\,\Omega$ 匹配至天線 $Z_A = 75+j15\,\Omega$（頻率 $f=2\text{ GHz}, Z_0=75\,\Omega$）</div>
+        <p>由發射器往天線看，需將正規化阻抗 $z_T = 2+j1$（對應正規化導納 $y_T = 0.4-j0.2$）轉至目標共軛匹配阻抗 $z_M = z_A^* = 1-j0.2$：</p>
+        <ol>
+          <li>先並聯電容沿 $g=0.4$ 圓移動至與 $r=1$ 圓相交（交點電納記為 $b'$）：$\frac{0.4}{0.4^2+b'^2}=1 \Rightarrow b' = +0.49$，故 $\Delta b = 0.49 - (-0.2) = 0.69 \Rightarrow C = \frac{0.69}{2\pi(2\times 10^9)(75)} \approx \mathbf{0.73\text{ pF}}$。</li>
+          <li>該交點轉回正規化阻抗為 $z' = 1 - j1.225$，再串聯電感沿 $r=1$ 圓移至 $z_M = 1-j0.2$：$\Delta x = -0.2 - (-1.225) = 1.025 \Rightarrow L = \frac{1.025 \times 75}{2\pi(2\times 10^9)} \approx \mathbf{6.12\text{ nH}}$（圖讀值 $6.09\text{ nH}$）。</li>
+        </ol>
+      </div>
+
+      <h2 id="s3">4.3 頻率響應、節點 $Q_n$ 與頻寬估算（p.14–26）</h2>
+      <p>不同拓樸雖在中心頻率 $f_0$ 皆可完美匹配，但頻寬與濾波特性大不相同。為避免繁複的 RLC（電阻－電感－電容）等效轉換，教材引入<strong>節點品質因子（Nodal Quality Factor, $Q_n$）</strong>快速估計網路頻寬：</p>
+      <div class="math-block">
+        $$Q_n = \frac{|X_A|}{R_A} = \frac{|B_A|}{G_A}, \qquad Q_L \approx \frac{Q_n}{2}\text{（L 型匹配）}, \qquad \text{BW}_{3\text{dB}} \approx \frac{f_0}{Q_L}$$
+      </div>
+      <p>其中 $R_A, X_A$ 為中間節點 $A$ 處之等效串聯電阻與電抗，$G_A, B_A$ 為其等效並聯電導與電納，$Q_L$ 為負載品質因子（Loaded Quality Factor），$\text{BW}_{3\text{dB}}$ 為 $-3\text{ dB}$ 匹配頻寬。</p>
+      <ul>
+        <li>Smith Chart 上的<strong>等 $Q_n$ 輪廓（Constant-$Q_n$ Contour，p.22）</strong>是連接左右兩端點（短路與開路）的圓弧；路徑越靠近實軸，$Q_n$ 越小、頻寬越寬。</li>
+        <li>對於多元件（三元件以上）複雜網路，通常直接以路徑上<strong>最大節點 $Q_n$</strong> 估算 $Q_L$（p.21）。</li>
+      </ul>
+
+      <h2 id="s4">4.4 T 型與 $\pi$ 型三元件匹配：取得 $Q$ 值自由度（p.26–31）</h2>
+      <p>L 型網路僅有 2 個自由度，一旦源與負載阻抗決定，$Q$ 值即被鎖死（寬頻電路要低 $Q$、振盪器要高 $Q$）。加入第三個元件構成 <strong>T 型（串–並–串）</strong> 或 <strong>$\pi$ 型（並–串–並）</strong>，即可自由選擇中間節點落於目標等 $Q_n$ 輪廓上：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>拓樸</th>
+              <th>Smith 圖移動順序（由負載往輸入）</th>
+              <th>教材經典例題與結果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>T 型</strong></td>
+              <td>等 $r$ 圓 → 等 $g$ 圓 → 等 $r$ 圓</td>
+              <td>p.27–29：$Z_L=60-j30\,\Omega \to Z_{\text{in}}=10+j20\,\Omega$ @ 1 GHz，要求 $Q_n \ge 3$。<br>解：串 $C_1=8.72\text{ pF}$ → 並 $C_2=3.53\text{ pF}$ → 串 $L_3=7.85\text{ nH}$。</td>
+            </tr>
+            <tr>
+              <td><strong>$\pi$ 型</strong></td>
+              <td>等 $g$ 圓 → 等 $r$ 圓 → 等 $g$ 圓</td>
+              <td>p.30–31：$Z_L=10-j10\,\Omega \to Z_{\text{in}}=20+j40\,\Omega$ @ 2.4 GHz，要求最低 $Q_n$。<br>解：並 $L_1=1.31\text{ nH}$ → 串 $C_2=1.65\text{ pF}$ → 並 $L_3=1.66\text{ nH}$。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="s5">4.5 兩段微帶線＋並聯電容匹配（p.32–36）</h2>
+      <p>高頻 PCB（印刷電路板）實作中常避免使用高損耗集總電感，改用<strong>兩段串聯微帶線夾一顆並聯電容</strong>即可將任意 $Z_L$ 轉換至任意 $Z_{\text{in}}$，且製作完成後還可透過微調電容焊接位置進行實測調諧（p.36）：</p>
+      <ul>
+        <li><strong>軌跡</strong>：第一段線沿等 VSWR（電壓駐波比）圓旋轉線長 $\ell_1$ → 並聯電容沿等 $g$ 圓改變電納 $\Delta b$ → 第二段線沿新的等 VSWR 圓旋轉線長 $\ell_2$ 到達目標（其中 $\lambda$ 為導波波長）。</li>
+        <li><strong>教材例題（p.33–35）</strong>：$Z_L = 30+j10\,\Omega \to Z_{\text{in}} = 60+j80\,\Omega$ @ 1.5 GHz（$Z_0=50\,\Omega$）$\Rightarrow$ 負載側 $\ell_1 = 0.055\lambda$、並聯電容 $C = 4.37\text{ pF}$、輸入側 $\ell_2 = 0.26\lambda$。</li>
+      </ul>
+
+      <h2 id="s6">4.6 單支節與平衡支節匹配（p.37–44）</h2>
+      <h3>單支節匹配（Single-Stub Matching）</h3>
+      <p>具有四個設計參數：主線特性阻抗與長度 $Z_{0L}, \ell_L$，以及支節特性阻抗與長度 $Z_{0S}, \ell_S$。常見設計法有兩種：</p>
+      <ol>
+        <li><strong>固定特性阻抗、求線長（p.38–39）</strong>：標準負載匹配至 $Z_0$ 時，先用主線將正規化負載導納 $y_L$ 轉到 $g=1$ 圓（$1+jb_A$，其中 $b_A$ 為該點正規化電納），再用並聯支節提供 $-jb_A$ 抵消虛部（有兩組解）。若目標為任意複數阻抗且支節置於負載側，則改在 $g=g_L$（負載正規化電導）圓上找可經主線轉至目標的點。</li>
+        <li><strong>固定線長、求特性阻抗（p.40–41）</strong>：例如指定主線 $0.25\lambda$、開路支節 $0.375\lambda$，利用 $\lambda/4$ 反轉器輸入導納 $Y_1 = Z_L/Z_{0L}^2$ 直接解出 $Z_{0L} = \sqrt{R_L/G_{\text{in}}}$（其中 $R_L$ 為負載電阻實部、$G_{\text{in}}$ 為目標輸入電導實部），再由支節電納補償剩餘虛部求 $Z_{0S}$。</li>
+      </ol>
+
+      <h3>平衡支節設計（Balanced Stub, p.42–44）</h3>
+      <p>實務微帶線佈局中，單邊支節（Unbalanced Stub）常造成不對稱輻射或寬度過寬，因而改在主線兩側各接一條完全對稱的並聯支節，使每條支節各自提供原本一半的電納（$Y_{\text{each}} = Y_{\text{single}}/2$，其中 $Y_{\text{each}}$ 為單邊分擔導納、$Y_{\text{single}}$ 為原單支節導納）。由於 $\tan$ 與 $\cot$ 為非線性函數，<strong>平衡支節的單邊長度 $\ell_{SB}$ 絕不是原長度 $\ell_S$ 的一半！</strong></p>
+      <div class="math-block">
+        $$\text{開路平衡支節：}\quad \ell_{SB} = \frac{\lambda}{2\pi}\tan^{-1}\!\left[\frac{1}{2}\tan\!\left(\frac{2\pi \ell_S}{\lambda}\right)\right]$$
+        $$\text{短路平衡支節：}\quad \ell_{SB} = \frac{\lambda}{2\pi}\tan^{-1}\!\left[2\tan\!\left(\frac{2\pi \ell_S}{\lambda}\right)\right]$$
+      </div>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能熟練在 Smith Chart 上找出 L 型匹配的所有交點，並由 $\Delta x, \Delta b$ 算出 $L, C$。</li>
+        <li>能用 $Q_n = |X|/R = |B|/G$ 估算 L 型與三元件匹配網路的 3 dB 頻寬，並解釋為何需要 T/$\pi$ 型。</li>
+        <li>熟記兩段傳輸線＋並聯電容的軌跡順序，注意並聯電容後等 VSWR 圓半徑會改變。</li>
+        <li>牢記平衡支節（Balanced Stub）的開路與短路長度換算公式（開路乘 $1/2$、短路乘 $2$）。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="ch03_smith_chart_sparam.html">← 上一章：Ch.3 Smith Chart 與 S 參數</a>
+        <a href="ch05_passive_ic.html">下一章：Ch.5 矽基片上電感、變壓器與電容 →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

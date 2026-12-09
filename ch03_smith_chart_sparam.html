@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.3 反射係數、Smith Chart 與二埠 S 參數 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <style>
+    .calc-box {
+      background: #f0f7fc;
+      border: 1px solid #c5dcef;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin: 22px 0;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .calc-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .calc-box input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #b6cde0;
+      border-radius: 6px;
+      font-size: 14.5px;
+    }
+    .calc-out {
+      background: #fff;
+      border: 1px solid #dbe3ec;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a class="active" href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">3.1 Smith Chart 幾何原理</a></li>
+        <li><a href="#s2">3.2 正規化、VSWR 與沿線旋轉</a></li>
+        <li><a href="#s3">3.3 阻抗與導納（180° 轉換）</a></li>
+        <li><a href="#s4">3.4 串並聯元件與 Stub 軌跡</a></li>
+        <li><a href="#calc">互動速算：Z / Y / Γ / VSWR</a></li>
+        <li><a href="#s5">3.5 二埠網路參數（Z/Y/h/ABCD）</a></li>
+        <li><a href="#s6">3.6 S 參數、T 矩陣與訊號流程圖</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>Refection_Smith_unlocked.pdf</code><br>
+        共 36 頁（手寫課堂筆記）
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.3 反射係數、Smith Chart 與二埠 S 參數</h1>
+      <p class="subtitle">對應教材：<code>Refection_Smith_unlocked.pdf</code>（p.1–36）｜RFIC 設計最核心的圖解座標系與高頻網路描述語言</p>
+
+      <h2 id="s1">3.1 Smith Chart 真正畫的是什麼？（p.1–7）</h2>
+      <p><strong>Smith Chart 的本質是複數反射係數平面 $\Gamma = u + jv$（其中 $u$ 為實部、$v$ 為虛部），在其上疊加了正規化阻抗 $z = Z/Z_0 = r + jx$（或正規化導納 $y = Y/Y_0 = g + jb$）的曲線刻度。</strong>這裡 $Z_0$ 為參考特性阻抗、$Y_0 = 1/Z_0$ 為參考特性導納，$r, x$ 分別為正規化電阻與電抗，$g, b$ 分別為正規化電導與電納。所有被動阻抗（$r \ge 0$）皆滿足 $|\Gamma| \le 1$，完全落在單位圓內；主動負電阻才可能落在單位圓外。</p>
+      <div class="math-block">
+        $$\Gamma = u + jv = \frac{z - 1}{z + 1}, \qquad z = r + jx = \frac{1 + \Gamma}{1 - \Gamma}$$
+      </div>
+      <p>分離實虛部後，即可推導出 Smith Chart 上兩組正交圓系：</p>
+      <div class="math-block">
+        $$\text{等電阻圓（Constant-}r\text{）：}\quad \left(u - \frac{r}{1+r}\right)^2 + v^2 = \left(\frac{1}{1+r}\right)^2$$
+        $$\text{等電抗弧（Constant-}x\text{）：}\quad (u - 1)^2 + \left(v - \frac{1}{x}\right)^2 = \left(\frac{1}{x}\right)^2$$
+      </div>
+      <ul>
+        <li>所有等電阻圓與等電抗弧皆相切於最右端的<strong>開路點 $(u,v) = (+1,0)$</strong>。</li>
+        <li><strong>圓心 $(0,0)$</strong>：$\Gamma = 0, z = 1$（完全匹配 $Z=Z_0$）；<strong>最左端 $(-1,0)$</strong>：短路 $z=0$；<strong>上半圓</strong>：$x&gt;0$（感性）；<strong>下半圓</strong>：$x&lt;0$（容性）。</li>
+      </ul>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer unit circle (r=0) -->
+          <circle cx="280" cy="160" r="130" fill="#f8fbff" stroke="#0f3557" stroke-width="2.2"/>
+          <!-- r=1 circle: center (280+65, 160), r=65 -->
+          <circle cx="345" cy="160" r="65" fill="none" stroke="#1e5b8c" stroke-width="1.8"/>
+          <!-- g=1 circle (mirrored): center (280-65, 160), r=65 -->
+          <circle cx="215" cy="160" r="65" fill="none" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <!-- Horizontal real axis -->
+          <line x1="150" y1="160" x2="410" y2="160" stroke="#0f3557" stroke-width="1.5"/>
+          <!-- Constant VSWR circle -->
+          <circle cx="280" cy="160" r="78" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <!-- Key points -->
+          <circle cx="150" cy="160" r="4.5" fill="#0f3557"/>
+          <circle cx="280" cy="160" r="4.5" fill="#dc2626"/>
+          <circle cx="410" cy="160" r="4.5" fill="#0f3557"/>
+          <!-- Labels -->
+          <text x="142" y="155" text-anchor="end" font-size="12.5" font-weight="bold" fill="#0f3557">短路 z=0</text>
+          <text x="142" y="173" text-anchor="end" font-size="11.5" fill="#52637a">Γ = -1</text>
+          <text x="418" y="155" text-anchor="start" font-size="12.5" font-weight="bold" fill="#0f3557">開路 z→∞</text>
+          <text x="418" y="173" text-anchor="start" font-size="11.5" fill="#52637a">Γ = +1</text>
+          <text x="280" y="148" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">z=1 (Γ=0)</text>
+          <text x="280" y="54" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e5b8c">上半圓：感性 (x &gt; 0, b &lt; 0)</text>
+          <text x="280" y="276" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e5b8c">下半圓：容性 (x &lt; 0, b &gt; 0)</text>
+          <text x="348" y="114" font-size="12" fill="#1e5b8c">r = 1 圓</text>
+          <text x="175" y="114" font-size="12" fill="#0d9488">g = 1 圓</text>
+          <text x="280" y="96" text-anchor="middle" font-size="11.5" fill="#b45309">等 |Γ| / VSWR 圓（順時針 WTG）</text>
+          <!-- CW arrow -->
+          <path d="M 326 105 A 78 78 0 0 1 352 136" fill="none" stroke="#b45309" stroke-width="2"/>
+          <polygon points="354,140 347,133 356,131" fill="#b45309"/>
+        </svg>
+        <div class="figure-caption">圖 3.1：Smith Chart 關鍵地標：等電阻 $r=1$ 圓（實線）、等電導 $g=1$ 圓（虛線）與等 VSWR 圓（橘色虛線）。</div>
+      </div>
+
+      <h2 id="s2">3.2 正規化、等 VSWR 圓與沿線旋轉（p.8–14）</h2>
+      <p>當一段特性阻抗為 $Z_0$ 的無損傳輸線端接負載反射係數 $\Gamma_0 = |\Gamma_0| e^{j\theta}$（其中 $|\Gamma_0|$ 為反射係數大小、$\theta = \angle\Gamma_0$ 為負載反射相位角）時，由負載往訊號源移動距離 $d$ 處的反射係數 $\Gamma(d)$ 滿足極座標旋轉公式：</p>
+      <div class="math-block">
+        $$\Gamma(d) = \Gamma_0 \cdot e^{-j2\beta d} = |\Gamma_0| e^{j\theta} \cdot e^{-j2\beta d} = |\Gamma_0| e^{j(\theta - 2\beta d)}$$
+        $$\text{旋轉角度：}\quad 2\beta d = 2 \cdot \frac{2\pi}{\lambda} \cdot d = \frac{4\pi d}{\lambda}\text{（rad）} = 720^\circ \cdot \frac{d}{\lambda}$$
+      </div>
+      <p>其中 $\beta = 2\pi/\lambda$ 為相位常數、$\lambda$ 為導波波長。因為乘上 $e^{-j2\beta d}$ 只改變相位而不改變振幅大小（$|\Gamma(d)| = |\Gamma_0|$），所以在複數 $\Gamma$ 平面（橫軸 $\text{Re}(\Gamma)$、縱軸 $\text{Im}(\Gamma)$）上可透過極座標兩步驟直接作圖：</p>
+      <ol>
+        <li><strong>定位負載點（Locate $\Gamma_0$）</strong>：以半徑 $|\Gamma_0|$、角度 $\angle\Gamma_0$ 在單位圓內標出 $\Gamma_0$（例如 $\Gamma_0 = 0.83\angle 34^\circ$ 位於第一象限、$\Gamma_0 = 0.54\angle 221^\circ$ 位於第三象限；三個關鍵基準點為圓心匹配 $\Gamma_0 = 0$、右端 $0^\circ$ 開路 $\Gamma_0 = +1$、左端 $180^\circ$ 短路 $\Gamma_0 = -1$）。</li>
+        <li><strong>順時針旋轉（Rotate $\Gamma_0$ clockwise by $2\beta d$）</strong>：保持半徑 $|\Gamma_0|$ 不變，沿同心圓<strong>順時針旋轉 $2\beta d = 2\cdot\frac{2\pi}{\lambda}\cdot d$</strong>，即可讀出距負載 $d$ 處的 $\Gamma(d)$。</li>
+      </ol>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 760 310" width="740" height="302" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="11.5">
+          <!-- Left panel: Terminated Transmission Line Schematic -->
+          <rect x="8" y="54" width="268" height="202" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="142" y="76" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0f3557">無損傳輸線與參考面定義</text>
+          <!-- Input looking-in arrow & Gamma(d) -->
+          <text x="20" y="106" font-weight="700" font-size="13.5" fill="#0f3557">Γ(d)</text>
+          <line x1="56" y1="98" x2="56" y2="140" stroke="#1e5b8c" stroke-width="1.8"/>
+          <line x1="56" y1="140" x2="70" y2="140" stroke="#1e5b8c" stroke-width="1.8"/>
+          <polygon points="73,140 65,136 65,144" fill="#1e5b8c"/>
+          <!-- Upper & lower transmission line conductors -->
+          <circle cx="56" cy="118" r="4" fill="#1e5b8c"/>
+          <circle cx="56" cy="196" r="4" fill="#1e5b8c"/>
+          <line x1="56" y1="118" x2="226" y2="118" stroke="#1e5b8c" stroke-width="2"/>
+          <line x1="56" y1="196" x2="226" y2="196" stroke="#1e5b8c" stroke-width="2"/>
+          <!-- Z0 label -->
+          <text x="138" y="164" text-anchor="middle" font-weight="700" font-size="15" fill="#0f3557">Z₀</text>
+          <!-- Load impedance box & Gamma_0 -->
+          <line x1="226" y1="118" x2="226" y2="140" stroke="#1e5b8c" stroke-width="2"/>
+          <rect x="219" y="140" width="14" height="34" fill="#ffffff" stroke="#0f3557" stroke-width="1.8"/>
+          <line x1="226" y1="174" x2="226" y2="196" stroke="#1e5b8c" stroke-width="2"/>
+          <text x="244" y="162" font-weight="700" font-size="14" fill="#0f3557">Γ₀</text>
+          <!-- Length d double-headed arrow -->
+          <line x1="58" y1="218" x2="124" y2="218" stroke="#1e5b8c" stroke-width="1.6"/>
+          <polygon points="56,218 64,214 64,222" fill="#1e5b8c"/>
+          <text x="141" y="223" text-anchor="middle" font-weight="700" font-size="14" fill="#0f3557">d</text>
+          <line x1="158" y1="218" x2="224" y2="218" stroke="#1e5b8c" stroke-width="1.6"/>
+          <polygon points="226,218 218,214 218,222" fill="#1e5b8c"/>
+          <text x="142" y="244" text-anchor="middle" font-size="11" fill="#52637a">由負載 Γ₀ 往左（訊號源）移動距離 d</text>
+
+          <!-- Right panel: Polar Gamma-Plane (shifted +260 horizontally => Center (530, 158), R = 115) -->
+          <g transform="translate(260, 0)">
+            <!-- Concentric |Gamma| circles: 0.2, 0.4, 0.6, 0.8, 1.0 -->
+            <circle cx="270" cy="158" r="115" fill="#ffffff" stroke="#0f3557" stroke-width="1.8"/>
+            <circle cx="270" cy="158" r="92" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+            <circle cx="270" cy="158" r="69" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+            <circle cx="270" cy="158" r="46" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+            <circle cx="270" cy="158" r="23" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+            <!-- Axes -->
+            <line x1="130" y1="158" x2="430" y2="158" stroke="#64748b" stroke-width="1.3"/>
+            <polygon points="432,158 424,154 424,162" fill="#64748b"/>
+            <line x1="270" y1="292" x2="270" y2="24" stroke="#64748b" stroke-width="1.3"/>
+            <polygon points="270,22 266,30 274,30" fill="#64748b"/>
+            <text x="438" y="162" font-weight="700" fill="#0f3557">Re(Γ)</text>
+            <text x="270" y="16" text-anchor="middle" font-weight="700" fill="#0f3557">Im(Γ)</text>
+            <!-- Radius labels -->
+            <text x="266" y="138" text-anchor="end" font-size="10" fill="#64748b">0.2</text>
+            <text x="266" y="115" text-anchor="end" font-size="10" fill="#64748b">0.4</text>
+            <text x="266" y="92" text-anchor="end" font-size="10" fill="#64748b">0.6</text>
+            <text x="266" y="69" text-anchor="end" font-size="10" fill="#64748b">0.8</text>
+            <!-- Angle labels -->
+            <text x="392" y="153" font-size="10.5" fill="#475569">0°</text>
+            <text x="378" y="96" font-size="10.5" fill="#475569">30°</text>
+            <text x="334" y="52" font-size="10.5" fill="#475569">60°</text>
+            <text x="275" y="38" font-size="10.5" fill="#475569">90°</text>
+            <text x="200" y="52" text-anchor="end" font-size="10.5" fill="#475569">120°</text>
+            <text x="160" y="96" text-anchor="end" font-size="10.5" fill="#475569">150°</text>
+            <text x="148" y="153" text-anchor="end" font-size="10.5" fill="#475569">180°</text>
+            <text x="160" y="226" text-anchor="end" font-size="10.5" fill="#475569">210°</text>
+            <text x="202" y="268" text-anchor="end" font-size="10.5" fill="#475569">240°</text>
+            <text x="275" y="286" font-size="10.5" fill="#475569">270°</text>
+            <text x="334" y="268" font-size="10.5" fill="#475569">300°</text>
+            <text x="378" y="226" font-size="10.5" fill="#475569">330°</text>
+            <!-- Special points: Gamma0 = 0, +1, -1 -->
+            <circle cx="270" cy="158" r="3.5" fill="#0f3557"/>
+            <text x="262" y="173" text-anchor="end" font-size="11" font-weight="600" fill="#0f3557">Γ₀ = 0</text>
+            <circle cx="385" cy="158" r="3.5" fill="#0f3557"/>
+            <text x="394" y="174" font-size="11" font-weight="600" fill="#0f3557">Γ₀ = +1</text>
+            <circle cx="155" cy="158" r="3.5" fill="#0f3557"/>
+            <text x="146" y="174" text-anchor="end" font-size="11" font-weight="600" fill="#0f3557">Γ₀ = -1</text>
+            <!-- Example 1: Gamma0 = 0.83 ∠ 34° -->
+            <line x1="270" y1="158" x2="346" y2="107" stroke="#0284c7" stroke-width="2.2"/>
+            <polygon points="349.1,104.6 340.5,106.5 344.8,112.8" fill="#0284c7"/>
+            <circle cx="349.1" cy="104.6" r="4" fill="#0284c7"/>
+            <text x="382" y="72" font-weight="700" fill="#0369a1">Γ₀ = 0.83∠34°</text>
+            <line x1="378" y1="76" x2="354" y2="100" stroke="#0284c7" stroke-width="1.2"/>
+            <text x="302" y="122" font-size="11" font-weight="600" fill="#0369a1">|Γ₀|</text>
+            <!-- Angle arc for 34 deg -->
+            <path d="M 308 158 A 38 38 0 0 0 301.5 136.7" fill="none" stroke="#0284c7" stroke-width="1.4"/>
+            <text x="313" y="149" font-size="10.5" fill="#0369a1">∠Γ₀</text>
+            <!-- Clockwise rotation arrow hint -->
+            <path d="M 353 112 A 95.5 95.5 0 0 1 364 148" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="3,2"/>
+            <polygon points="364.5,152 359.5,144 367.5,143.5" fill="#d97706"/>
+            <text x="369" y="135" font-size="10.5" font-weight="700" fill="#b45309">順時針 2βd</text>
+            <!-- Example 2: Gamma0 = 0.54 ∠ 221° -->
+            <circle cx="223.1" cy="198.7" r="4" fill="#0d9488"/>
+            <text x="122" y="274" font-weight="700" fill="#0f766e">Γ₀ = 0.54∠221°</text>
+            <line x1="168" y1="258" x2="219" y2="203" stroke="#0d9488" stroke-width="1.2"/>
+          </g>
+        </svg>
+        <div class="figure-caption">圖 3.2：端接負載之無損傳輸線參考面示意圖（左）與複數反射係數極座標平面（右）——先定位 $\Gamma_0 = |\Gamma_0|\angle\theta$，再沿等 $|\Gamma_0|$ 圓順時針旋轉 $2\beta d$ 即得 $\Gamma(d)$。</div>
+      </div>
+
+      <ul>
+        <li><strong>等 $|\Gamma|$（等 VSWR，電壓駐波比 Voltage Standing Wave Ratio）圓</strong>：以圖心為圓心、通過負載點畫圓。半徑比例即 $|\Gamma|$；與右半實軸交點讀數即 $r_{\max} = \text{VSWR}$（電壓最大點）；與左半實軸交點為 $r_{\min} = 1/\text{VSWR}$（電壓最小點）。</li>
+        <li><strong>沿傳輸線移動方向</strong>：承上式 $\Gamma(d) = \Gamma_L e^{-j2\beta d}$（此處 $\Gamma_L$ 即負載端反射係數 $\Gamma_0$）：
+          <ul>
+            <li><strong>往訊號源（Wavelengths Toward Generator, WTG）</strong>：沿等 VSWR 圓<strong>順時針</strong>旋轉。</li>
+            <li><strong>往負載（Wavelengths Toward Load, WTL）</strong>：沿等 VSWR 圓<strong>逆時針</strong>旋轉。</li>
+            <li>旋轉一整圈（$360^\circ$）對應線長 <strong>$0.5\lambda$</strong>；轉 $180^\circ$ 對應 <strong>$0.25\lambda$</strong>；轉 $90^\circ$ 對應 <strong>$0.125\lambda$</strong>。</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="callout example">
+        <div class="callout-title">教材完整例題：2 GHz、2 cm 傳輸線（p.9–10）</div>
+        <p>已知特性阻抗 $Z_0 = 50\,\Omega$、負載阻抗 $Z_L = 30+j60\,\Omega$、操作頻率 $f = 2\text{ GHz}$、相速度 $v_p = c/2$（$c$ 為真空光速）、線長 $d = 2\text{ cm}$，求輸入阻抗 $Z_{\text{in}}$：</p>
+        <ol>
+          <li>正規化負載：$z_L = (30+j60)/50 = 0.6 + j1.2$（位於上半圓）。</li>
+          <li>計算電氣長度：$\lambda = v_p/f = 1.5\times 10^8 / 2\times 10^9 = 0.075\text{ m} = 7.5\text{ cm}$，故 $d/\lambda = 2/7.5 = 0.2667$。</li>
+          <li>沿等 VSWR 圓順時針旋轉 $720^\circ \times 0.2667 = 192^\circ$（超過半圈 $12^\circ$），落於下半圓，圖讀正規化輸入阻抗約 $z_{\text{in}} \approx 0.30 - j0.53$。</li>
+          <li>反正規化：$Z_{\text{in}} = 50 \times (0.30 - j0.53) = 15 - j26.5\,\Omega$（精算為 $14.70 - j26.72\,\Omega$）。</li>
+        </ol>
+      </div>
+
+      <h2 id="s3">3.3 阻抗與導納轉換：最易混淆的 180°（p.15–19）</h2>
+      <p>正規化導納 $y = 1/z$ 滿足 $\dfrac{y-1}{y+1} = -\Gamma$，這代表<strong>在純阻抗 Smith Chart 上，將 $z$ 點對圖心旋轉 $180^\circ$，對面點的刻度讀值就是 $y = g + jb$</strong>。若改用 Z–Y 疊合圖（Immittance Chart），則<strong>物理點不動</strong>，直接改讀另一組（旋轉過 $180^\circ$ 的）導納刻度即可。</p>
+      <div class="callout pitfall">
+        <div class="callout-title">千萬別混淆：取倒數 ≠ 接 $\lambda/4$ 傳輸線</div>
+        <p>將 $z$ 換成 $y$ 只是<strong>更換數學表示法</strong>（從阻抗換成導納以方便處理並聯元件），電路本身並未改變；而接一段 $\lambda/4$ 傳輸線是真實的電路操作，兩者雖然在圖上都呈現對稱點，物理意義完全不同！</p>
+      </div>
+
+      <h2 id="s4">3.4 串聯／並聯元件與 Stub 移動規則（p.20–25）</h2>
+      <p>下表列出加入集總電感 $L$ 或電容 $C$ 後（角頻率 $\omega = 2\pi f$），新正規化阻抗 $z'$ 或新正規化導納 $y'$ 在 Smith Chart 上的移動規則：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>新增元件</th>
+              <th>阻抗／導納變化</th>
+              <th>Smith Chart 移動軌跡</th>
+              <th>方向口訣</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>串聯電感 $L$</strong></td>
+              <td>$z' = z + j\dfrac{\omega L}{Z_0}$</td>
+              <td>沿<strong>等 $r$ 圓</strong>，$x$ 增加</td>
+              <td>等 $r$ 圓順時針（往上）</td>
+            </tr>
+            <tr>
+              <td><strong>串聯電容 $C$</strong></td>
+              <td>$z' = z - j\dfrac{1}{\omega C Z_0}$</td>
+              <td>沿<strong>等 $r$ 圓</strong>，$x$ 減少</td>
+              <td>等 $r$ 圓逆時針（往下）</td>
+            </tr>
+            <tr>
+              <td><strong>並聯電容 $C$</strong></td>
+              <td>$y' = y + j\omega C Z_0$</td>
+              <td>沿<strong>等 $g$ 圓</strong>，$b$ 增加</td>
+              <td>等 $g$ 圓順時針（往下）</td>
+            </tr>
+            <tr>
+              <td><strong>並聯電感 $L$</strong></td>
+              <td>$y' = y - j\dfrac{Z_0}{\omega L}$</td>
+              <td>沿<strong>等 $g$ 圓</strong>，$b$ 減少</td>
+              <td>等 $g$ 圓逆時針（往上）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Stub（支節傳輸線）讀圖要領</strong>：並聯 Stub 須用正規化導納（開路支節 $y_{\text{open}} = j\frac{Z_0}{Z_{0s}}\tan\theta_s$、短路支節 $y_{\text{short}} = -j\frac{Z_0}{Z_{0s}}\cot\theta_s$，其中 $Z_{0s}$ 為支節特性阻抗、$\theta_s = 2\pi\ell_s/\lambda$ 為支節電氣長度、$\ell_s$ 為支節物理長度）；在導納圖上，開路點位於最左端（$y=0$），短路點位於最右端（$y\to\infty$），由此出發沿最外圓順時針（WTG）轉到所需電納值即可讀出 $\ell_s/\lambda$。</p>
+
+      <div class="calc-box" id="calc">
+        <div class="callout-title">互動速算工具：Smith Chart 阻抗／導納／反射係數驗證器</div>
+        <div class="calc-grid">
+          <div><label for="z0">特性阻抗 Z₀ (Ω)</label><input id="z0" type="number" value="50" step="any"></div>
+          <div><label for="rl">負載實部 R (Ω)</label><input id="rl" type="number" value="30" step="any"></div>
+          <div><label for="xl">負載虛部 X (Ω)</label><input id="xl" type="number" value="60" step="any"></div>
+          <div><label for="dlam">往源線長 d/λ</label><input id="dlam" type="number" value="0.2667" step="0.001"></div>
+        </div>
+        <div class="calc-out" id="calcOut">計算中...</div>
+      </div>
+
+      <h2 id="s5">3.5 四種低頻二埠網路參數（p.26–30）</h2>
+      <p>在低頻可用埠電壓與電流定義阻抗矩陣 $[Z]$、導納矩陣 $[Y]$、混合矩陣 $[h]$（Hybrid Matrix）與傳輸串接矩陣 $ABCD$ 四組矩陣（注意 $[Y]=[Z]^{-1}$ 為矩陣反矩陣，絕非逐項倒數）：</p>
+      <div class="math-block">
+        $$\begin{bmatrix}V_1\\V_2\end{bmatrix}=[Z]\begin{bmatrix}I_1\\I_2\end{bmatrix}, \quad
+          \begin{bmatrix}I_1\\I_2\end{bmatrix}=[Y]\begin{bmatrix}V_1\\V_2\end{bmatrix}, \quad
+          \begin{bmatrix}V_1\\I_2\end{bmatrix}=[h]\begin{bmatrix}I_1\\V_2\end{bmatrix}, \quad
+          \begin{bmatrix}V_1\\I_1\end{bmatrix}=\begin{bmatrix}A&B\\C&D\end{bmatrix}\begin{bmatrix}V_2\\I_{2o}\end{bmatrix}$$
+      </div>
+      <p>其中 $V_1, V_2$ 為埠 1、埠 2 電壓，$I_1, I_2$ 為流入兩埠之電流，$I_{2o} = -I_2$ 為流出埠 2 之電流（配合串接方向），$A, B, C, D$ 為傳輸矩陣四個參數。</p>
+      <ul>
+        <li><strong>ABCD 矩陣</strong>最適合多級串接（直接矩陣相乘），下表整理微波工程最常用的六種基本二埠電路之 ABCD 參數（對照教材 Table 4-1；其中 $N:1$ 為理想變壓器匝數比，$Z_A, Z_B, Z_C$ 與 $Y_A, Y_B, Y_C$ 分別為 T 型與 $\pi$ 型網路各臂之阻抗與導納）：</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:26%">電路名稱</th>
+              <th style="width:32%">電路示意圖</th>
+              <th style="width:42%">ABCD 參數矩陣 $\begin{bmatrix}A & B \\ C & D\end{bmatrix}$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 串聯阻抗 $Z$</strong></td>
+              <td style="text-align:center;">
+                <svg viewBox="0 0 180 62" width="165" height="56" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="11">
+                  <circle cx="18" cy="18" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="18" cy="48" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="162" cy="18" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="162" cy="48" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="21" y1="18" x2="66" y2="18" stroke="#0f3557" stroke-width="1.6"/>
+                  <rect x="66" y="10" width="48" height="16" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.5"/>
+                  <text x="90" y="22" text-anchor="middle" font-weight="700" fill="#0f3557">Z</text>
+                  <line x1="114" y1="18" x2="159" y2="18" stroke="#0f3557" stroke-width="1.6"/>
+                  <line x1="21" y1="48" x2="159" y2="48" stroke="#0f3557" stroke-width="1.6"/>
+                  <text x="12" y="36" text-anchor="middle" font-size="10" fill="#52637a">v₁</text>
+                  <text x="168" y="36" text-anchor="middle" font-size="10" fill="#52637a">v₂</text>
+                </svg>
+              </td>
+              <td>$$A = 1,\quad B = Z,\quad C = 0,\quad D = 1$$</td>
+            </tr>
+            <tr>
+              <td><strong>2. 並聯導納 $Y$</strong></td>
+              <td style="text-align:center;">
+                <svg viewBox="0 0 180 62" width="165" height="56" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="11">
+                  <circle cx="18" cy="14" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="18" cy="50" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="162" cy="14" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="162" cy="50" r="2.8" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="21" y1="14" x2="159" y2="14" stroke="#0f3557" stroke-width="1.6"/>
+                  <line x1="21" y1="50" x2="159" y2="50" stroke="#0f3557" stroke-width="1.6"/>
+                  <line x1="90" y1="14" x2="90" y2="21" stroke="#0f3557" stroke-width="1.6"/>
+                  <rect x="81" y="21" width="18" height="22" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+                  <line x1="90" y1="43" x2="90" y2="50" stroke="#0f3557" stroke-width="1.6"/>
+                  <text x="110" y="36" font-weight="700" fill="#0f766e">Y</text>
+                  <text x="12" y="36" text-anchor="middle" font-size="10" fill="#52637a">v₁</text>
+                  <text x="168" y="36" text-anchor="middle" font-size="10" fill="#52637a">v₂</text>
+                </svg>
+              </td>
+              <td>$$A = 1,\quad B = 0,\quad C = Y,\quad D = 1$$</td>
+            </tr>
+            <tr>
+              <td><strong>3. T 型網路</strong><br>（串 $Z_A$–並 $Z_C$–串 $Z_B$）</td>
+              <td style="text-align:center;">
+                <svg viewBox="0 0 180 68" width="165" height="62" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="10">
+                  <circle cx="16" cy="18" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="16" cy="56" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="164" cy="18" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="164" cy="56" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="19" y1="18" x2="36" y2="18" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="36" y="11" width="34" height="14" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.4"/>
+                  <text x="53" y="21" text-anchor="middle" font-weight="700" fill="#0f3557">Z_A</text>
+                  <line x1="70" y1="18" x2="110" y2="18" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="110" y="11" width="34" height="14" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.4"/>
+                  <text x="127" y="21" text-anchor="middle" font-weight="700" fill="#0f3557">Z_B</text>
+                  <line x1="144" y1="18" x2="161" y2="18" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="90" y1="18" x2="90" y2="27" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="82" y="27" width="16" height="21" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.4"/>
+                  <line x1="90" y1="48" x2="90" y2="56" stroke="#0f3557" stroke-width="1.5"/>
+                  <text x="108" y="42" font-weight="700" fill="#0f3557">Z_C</text>
+                  <line x1="19" y1="56" x2="161" y2="56" stroke="#0f3557" stroke-width="1.5"/>
+                </svg>
+              </td>
+              <td>$$A = 1 + \frac{Z_A}{Z_C},\quad B = Z_A + Z_B + \frac{Z_A Z_B}{Z_C}$$ $$C = \frac{1}{Z_C},\quad D = 1 + \frac{Z_B}{Z_C}$$</td>
+            </tr>
+            <tr>
+              <td><strong>4. $\pi$ 型網路</strong><br>（並 $Y_A$–串 $Y_C$–並 $Y_B$）</td>
+              <td style="text-align:center;">
+                <svg viewBox="0 0 180 68" width="165" height="62" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="10">
+                  <circle cx="16" cy="18" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="16" cy="56" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="164" cy="18" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="164" cy="56" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="19" y1="18" x2="70" y2="18" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="70" y="11" width="40" height="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+                  <text x="90" y="21" text-anchor="middle" font-weight="700" fill="#0f766e">Y_C</text>
+                  <line x1="110" y1="18" x2="161" y2="18" stroke="#0f3557" stroke-width="1.5"/>
+                  <!-- Left shunt YA -->
+                  <line x1="46" y1="18" x2="46" y2="27" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="38" y="27" width="16" height="21" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+                  <line x1="46" y1="48" x2="46" y2="56" stroke="#0f3557" stroke-width="1.5"/>
+                  <text x="27" y="42" text-anchor="middle" font-weight="700" fill="#0f766e">Y_A</text>
+                  <!-- Right shunt YB -->
+                  <line x1="134" y1="18" x2="134" y2="27" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="126" y="27" width="16" height="21" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+                  <line x1="134" y1="48" x2="134" y2="56" stroke="#0f3557" stroke-width="1.5"/>
+                  <text x="153" y="42" text-anchor="middle" font-weight="700" fill="#0f766e">Y_B</text>
+                  <line x1="19" y1="56" x2="161" y2="56" stroke="#0f3557" stroke-width="1.5"/>
+                </svg>
+              </td>
+              <td>$$A = 1 + \frac{Y_B}{Y_C},\quad B = \frac{1}{Y_C}$$ $$C = Y_A + Y_B + \frac{Y_A Y_B}{Y_C},\quad D = 1 + \frac{Y_A}{Y_C}$$</td>
+            </tr>
+            <tr>
+              <td><strong>5. 無損傳輸線</strong><br>（長度 $\ell$、$Z_0, \beta$）</td>
+              <td style="text-align:center;">
+                <svg viewBox="0 0 180 62" width="165" height="56" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="10.5">
+                  <circle cx="16" cy="18" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="16" cy="48" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="164" cy="18" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="164" cy="48" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="19" y1="18" x2="40" y2="18" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="40" y="14" width="100" height="8" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.4"/>
+                  <line x1="140" y1="18" x2="161" y2="18" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="19" y1="48" x2="40" y2="48" stroke="#0f3557" stroke-width="1.5"/>
+                  <rect x="40" y="44" width="100" height="8" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.4"/>
+                  <line x1="140" y1="48" x2="161" y2="48" stroke="#0f3557" stroke-width="1.5"/>
+                  <text x="90" y="36" text-anchor="middle" font-weight="700" fill="#0f3557">Z₀, β, ℓ</text>
+                </svg>
+              </td>
+              <td>$$A = \cos(\beta\ell),\quad B = j Z_0 \sin(\beta\ell)$$ $$C = \frac{j \sin(\beta\ell)}{Z_0},\quad D = \cos(\beta\ell)$$</td>
+            </tr>
+            <tr>
+              <td><strong>6. 理想變壓器</strong><br>（匝數比 $N:1$）</td>
+              <td style="text-align:center;">
+                <svg viewBox="0 0 180 66" width="165" height="60" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="10.5">
+                  <circle cx="20" cy="16" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="20" cy="52" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="160" cy="16" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <circle cx="160" cy="52" r="2.6" fill="#fff" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="23" y1="16" x2="76" y2="16" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="23" y1="52" x2="76" y2="52" stroke="#0f3557" stroke-width="1.5"/>
+                  <path d="M76,16 C84,16 84,25 76,25 C84,25 84,34 76,34 C84,34 84,43 76,43 C84,43 84,52 76,52" fill="none" stroke="#0f3557" stroke-width="1.6"/>
+                  <line x1="88" y1="16" x2="88" y2="52" stroke="#64748b" stroke-width="1.3"/>
+                  <line x1="92" y1="16" x2="92" y2="52" stroke="#64748b" stroke-width="1.3"/>
+                  <path d="M104,16 C96,16 96,25 104,25 C96,25 96,34 104,34 C96,34 96,43 104,43 C96,43 96,52 104,52" fill="none" stroke="#0f3557" stroke-width="1.6"/>
+                  <line x1="104" y1="16" x2="157" y2="16" stroke="#0f3557" stroke-width="1.5"/>
+                  <line x1="104" y1="52" x2="157" y2="52" stroke="#0f3557" stroke-width="1.5"/>
+                  <text x="90" y="11" text-anchor="middle" font-weight="700" fill="#0f3557">N : 1</text>
+                </svg>
+              </td>
+              <td>$$A = N,\quad B = 0,\quad C = 0,\quad D = \frac{1}{N}$$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout pitfall">
+        <div class="callout-title">教材原圖勘誤提醒（Table 4-1 第 4 列 $\pi$ 型網路）</div>
+        <p>部分課堂投影片的 Table 4-1 在繪製第 4 列 $\pi$ 型網路時，誤將上方串聯臂標成 $Y_B$、右側並聯臂標成 $Y_C$，但右側公式（$B = 1/Y_C$）其實對應的是「<strong>上方串聯臂為 $Y_C$、右側並聯臂為 $Y_B$</strong>」（可由 $\begin{bmatrix}1&0\\Y_A&1\end{bmatrix}\begin{bmatrix}1&1/Y_C\\0&1\end{bmatrix}\begin{bmatrix}1&0\\Y_B&1\end{bmatrix}$ 直接乘出驗證）。上表已幫你修正成圖文完全一致的正確版本！</p>
+      </div>
+
+      <h2 id="s6">3.6 S 參數（Scattering Parameters）、用法說明與例題（p.31–36）</h2>
+
+      <h3>3.6.1 為什麼高頻一定要用 S 參數？功率波 $a_i, b_i$ 的定義</h3>
+      <p>在微波與射頻頻段，低頻的 $[Z], [Y], [h]$ 參數會面臨三大實務困難：① 寄生電容與電感使理想的「開路」與「短路」幾乎無法實現；② 主動電晶體在開路或短路終端下極易自激振盪甚至燒毀；③ 高頻下不易直接量測總電壓與總電流，但很容易用定向耦合器與向量網路分析儀（<strong>VNA</strong>）分離「入射波」與「反射波」。</p>
+      <p>因此，高頻改在所有未激勵埠皆接上<strong>匹配負載 $Z_0$</strong> 的條件下，以正規化<strong>入射功率波 $a_i$</strong> 與<strong>出射／反射功率波 $b_i$</strong> 定義 <strong>S 參數（散射參數）</strong>：</p>
+      <div class="math-block">
+        $$a_i = \frac{V_i^+}{\sqrt{Z_0}}, \qquad b_i = \frac{V_i^-}{\sqrt{Z_0}}, \qquad \begin{bmatrix}b_1\\b_2\end{bmatrix} = \begin{bmatrix}S_{11}&S_{12}\\S_{21}&S_{22}\end{bmatrix}\begin{bmatrix}a_1\\a_2\end{bmatrix}$$
+      </div>
+      <p>其中 $V_i^+, V_i^-$ 分別為第 $i$ 埠之入射與反射電壓相量（峰值），其物理意義非常直覺：<strong>埠 $i$ 的入射平均功率為 $P_{\text{inc},i} = \frac{1}{2}|a_i|^2$、反射／出射平均功率為 $P_{\text{ref},i} = \frac{1}{2}|b_i|^2$</strong>，因此 $|S_{ij}|^2$ 就是「功率傳輸或反射比例」。</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 600 180" width="580" height="174" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="12">
+          <!-- 2-port box -->
+          <rect x="210" y="34" width="180" height="112" rx="10" fill="#eaf1f8" stroke="#0f3557" stroke-width="2"/>
+          <text x="300" y="82" text-anchor="middle" font-weight="700" font-size="15" fill="#0f3557">二埠網路 [S]</text>
+          <text x="300" y="104" text-anchor="middle" font-size="11.5" fill="#52637a">參考阻抗 Z₀（常為 50 Ω）</text>
+          <!-- Port 1 terminals -->
+          <line x1="120" y1="62" x2="210" y2="62" stroke="#1e293b" stroke-width="2"/>
+          <line x1="120" y1="118" x2="210" y2="118" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="120" cy="62" r="3.5" fill="#1e293b"/>
+          <circle cx="120" cy="118" r="3.5" fill="#1e293b"/>
+          <text x="104" y="95" text-anchor="end" font-weight="700" fill="#0f3557">Port 1</text>
+          <!-- Port 2 terminals -->
+          <line x1="390" y1="62" x2="480" y2="62" stroke="#1e293b" stroke-width="2"/>
+          <line x1="390" y1="118" x2="480" y2="118" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="480" cy="62" r="3.5" fill="#1e293b"/>
+          <circle cx="480" cy="118" r="3.5" fill="#1e293b"/>
+          <text x="496" y="95" text-anchor="start" font-weight="700" fill="#0f3557">Port 2</text>
+          <!-- Wave a1 (into Port 1) -->
+          <line x1="132" y1="42" x2="196" y2="42" stroke="#0284c7" stroke-width="2.2"/>
+          <polygon points="199,42 190,37 190,47" fill="#0284c7"/>
+          <text x="165" y="34" text-anchor="middle" font-weight="700" fill="#0369a1">a₁（入射）</text>
+          <!-- Wave b1 (out of Port 1) -->
+          <line x1="196" y1="140" x2="132" y2="140" stroke="#e11d48" stroke-width="2.2"/>
+          <polygon points="129,140 138,135 138,145" fill="#e11d48"/>
+          <text x="165" y="158" text-anchor="middle" font-weight="700" fill="#be123c">b₁（反射）</text>
+          <!-- Wave b2 (out of Port 2) -->
+          <line x1="404" y1="42" x2="468" y2="42" stroke="#0d9488" stroke-width="2.2"/>
+          <polygon points="471,42 462,37 462,47" fill="#0d9488"/>
+          <text x="435" y="34" text-anchor="middle" font-weight="700" fill="#0f766e">b₂（出射）</text>
+          <!-- Wave a2 (into Port 2) -->
+          <line x1="468" y1="140" x2="404" y2="140" stroke="#d97706" stroke-width="2.2"/>
+          <polygon points="401,140 410,135 410,145" fill="#d97706"/>
+          <text x="435" y="158" text-anchor="middle" font-weight="700" fill="#b45309">a₂（反向入射）</text>
+        </svg>
+        <div class="figure-caption">圖 3.3：二埠網路 S 參數之入射波（$a_1, a_2$）與出射／反射波（$b_1, b_2$）方向定義。</div>
+      </div>
+
+      <h3>3.6.2 四個 S 參數的物理意義、dB 換算與工程用法</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>參數</th>
+              <th>定義公式</th>
+              <th>dB 換算與常見指標</th>
+              <th>工程判讀與實務用法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>$S_{11}$</strong><br>輸入反射係數</td>
+              <td>$\left.\dfrac{b_1}{a_1}\right|_{a_2=0}$<br>（埠 2 接 $Z_0$）</td>
+              <td>$|S_{11}|_{\text{dB}} = 20\log_{10}|S_{11}|$<br>回波損耗 $\text{RL} = -20\log_{10}|S_{11}|$</td>
+              <td>衡量輸入匹配程度：一般要求 $|S_{11}| &lt; -10\text{ dB}$（反射功率 $&lt;10\%$）。也可直接換算出輸入阻抗 $Z_{\text{in}} = Z_0\frac{1+S_{11}}{1-S_{11}}$。</td>
+            </tr>
+            <tr>
+              <td><strong>$S_{21}$</strong><br>正向傳輸係數</td>
+              <td>$\left.\dfrac{b_2}{a_1}\right|_{a_2=0}$<br>（埠 2 接 $Z_0$）</td>
+              <td>$|S_{21}|_{\text{dB}} = 20\log_{10}|S_{21}|$<br>插入損耗 $\text{IL} = -20\log_{10}|S_{21}|$</td>
+              <td>對放大器代表小訊號正向電壓／功率增益（$&gt;0\text{ dB}$）；對濾波器／傳輸線代表插入損耗（$&lt;0\text{ dB}$）；其相位微分得群延遲 $\tau_g = -\frac{d\angle S_{21}}{d\omega}$。</td>
+            </tr>
+            <tr>
+              <td><strong>$S_{12}$</strong><br>反向傳輸係數</td>
+              <td>$\left.\dfrac{b_1}{a_2}\right|_{a_1=0}$<br>（埠 1 接 $Z_0$）</td>
+              <td>反向隔離度 $= -20\log_{10}|S_{12}|$</td>
+              <td>衡量輸出訊號回漏至輸入的程度。放大器希望 $|S_{12}|$ 越小越好（如 $&lt;-20\text{ dB}$），可避免輸出負載變動牽動輸入匹配或導致不穩定。</td>
+            </tr>
+            <tr>
+              <td><strong>$S_{22}$</strong><br>輸出反射係數</td>
+              <td>$\left.\dfrac{b_2}{a_2}\right|_{a_1=0}$<br>（埠 1 接 $Z_0$）</td>
+              <td>$|S_{22}|_{\text{dB}} = 20\log_{10}|S_{22}|$</td>
+              <td>衡量輸出埠與 $Z_0$ 的匹配程度，並決定放大器輸出阻抗 $Z_{\text{out}} = Z_0\frac{1+S_{22}}{1-S_{22}}$（埠 1 匹配時）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">S 參數三大核心性質（考場驗算與快速判斷必備！）</div>
+        <ul>
+          <li><strong>對稱性（Symmetry）</strong>：若電路左右完全對稱，則 $S_{11} = S_{22}$ 且 $S_{21} = S_{12}$。</li>
+          <li><strong>互易性（Reciprocity）</strong>：不含主動電晶體或鐵氧體（如隔離器／環形器）的線性被動網路必滿足 <strong>$S_{21} = S_{12}$</strong>（矩陣對稱 $[S] = [S]^T$）。</li>
+          <li><strong>無損性（Lossless / Unitary）</strong>：純由理想 $L, C$ 與無損傳輸線構成的網路滿足能量守恆：
+            $$|S_{11}|^2 + |S_{21}|^2 = 1, \qquad |S_{12}|^2 + |S_{22}|^2 = 1, \qquad S_{11}^* S_{12} + S_{21}^* S_{22} = 0$$
+            若 $|S_{11}|^2 + |S_{21}|^2 &lt; 1$ 代表網路有<strong>功率損耗</strong>（如電阻發熱）；若 $&gt; 1$ 則代表含<strong>主動增益元件</strong>（如放大器）。
+          </li>
+        </ul>
+      </div>
+
+      <h3>3.6.3 S 參數四大實務用法</h3>
+      <ol>
+        <li><strong>直接換算阻抗／設計匹配</strong>：由 VNA 測得 $S_{11}$ 後，點上 Smith Chart 或代入 $Z_{\text{in}} = Z_0\frac{1+S_{11}}{1-S_{11}}$，即可設計輸入匹配網路。</li>
+        <li><strong>快速估算功率（用 $20\log_{10}$ 而非 $10\log_{10}$）</strong>：因 $S_{ij}$ 為波振幅比，功率比為 $|S_{ij}|^2$，故 dB 值必為 $10\log_{10}(|S_{ij}|^2) = 20\log_{10}|S_{ij}|$。</li>
+        <li><strong>非匹配負載／訊號源下的實際反射（訊號流程圖與 Mason's Rule）</strong>：當埠 2 接任意負載 $\Gamma_L \neq 0$ 或埠 1 接任意訊號源 $\Gamma_S \neq 0$ 時，必須改用含迴路效應的公式（詳見 Ch.6 與 <a href="past_exams.html#y16-q11">2016 Q11 推導</a>）：
+          $$\Gamma_{\text{in}} = S_{11} + \frac{S_{12} S_{21} \Gamma_L}{1 - S_{22} \Gamma_L}, \qquad \Gamma_{\text{out}} = S_{22} + \frac{S_{12} S_{21} \Gamma_S}{1 - S_{11} \Gamma_S}$$
+          唯有在單向近似（$S_{12} = 0$）或負載完美匹配（$\Gamma_L = 0$）時，才有 $\Gamma_{\text{in}} = S_{11}$。
+        </li>
+        <li><strong>多級串接（波串接矩陣 $[T]$）</strong>：S 矩陣不能直接相乘！若要串接兩級網路，須轉為 <strong>波串接矩陣（Chain Scattering Matrix $[T]$）</strong>，定義 $\begin{bmatrix}a_1\\b_1\end{bmatrix} = [T]\begin{bmatrix}b_2\\a_2\end{bmatrix}$，使 $[T_{\text{tot}}] = [T_A][T_B]$：
+          $$[T] = \frac{1}{S_{21}}\begin{bmatrix}1 & -S_{22}\\ S_{11} & S_{12}S_{21}-S_{11}S_{22}\end{bmatrix}$$
+        </li>
+      </ol>
+
+      <h3>3.6.4 精選例題（實務判讀、手算推導、非匹配負載）</h3>
+
+      <div class="callout example">
+        <div class="callout-title">例題 1（實務判讀與阻抗換算）：由 VNA 量測的 LNA S 參數讀取規格</div>
+        <p>某 2.4 GHz LNA 在 $Z_0 = 50\,\Omega$ 系統下測得：$S_{11} = 0.2\angle 0^\circ$、$S_{21} = 5\angle 120^\circ$、$S_{12} = 0.05\angle 90^\circ$、$S_{22} = 0.1\angle 180^\circ$。試求：① 輸入回波損耗 $\text{RL}$ 與正向增益（dB）② 反向隔離度（dB）③ 埠 2 匹配時的輸入阻抗 $Z_{\text{in}}$ ④ 判斷此網路是否互易、是否無損？</p>
+        <ol>
+          <li><strong>輸入回波損耗與正向增益</strong>：
+            $$\text{RL} = -20\log_{10}(0.2) \approx \mathbf{13.98\text{ dB}}\quad (\text{即 } |S_{11}|_{\text{dB}} = -13.98\text{ dB} &lt; -10\text{ dB，匹配良好})$$
+            $$|S_{21}|_{\text{dB}} = 20\log_{10}(5) \approx \mathbf{+13.98\text{ dB}}\quad (\text{功率放大約 } 5^2 = 25\text{ 倍})$$
+          </li>
+          <li><strong>反向隔離度</strong>：$-20\log_{10}(0.05) \approx \mathbf{26.02\text{ dB}}$（反向回漏僅 $0.05^2 = 0.25\%$）。</li>
+          <li><strong>輸入阻抗（$a_2=0$）</strong>：$Z_{\text{in}} = Z_0\dfrac{1 + S_{11}}{1 - S_{11}} = 50 \times \dfrac{1 + 0.2}{1 - 0.2} = \mathbf{75\,\Omega}$。</li>
+          <li><strong>網路性質</strong>：因 $S_{21} \neq S_{12}$，故<strong>非互易</strong>；因 $|S_{11}|^2 + |S_{21}|^2 = 0.04 + 25 = 25.04 &gt; 1$，故<strong>非無損（為主動增益元件）</strong>。</li>
+        </ol>
+      </div>
+
+      <div class="callout example">
+        <div class="callout-title">例題 2（手算推導）：串聯電阻 $R = 50\,\Omega$ 之二埠 S 參數（與並聯元件萬用公式）</div>
+        <p>在 $Z_0 = 50\,\Omega$ 系統中，於 Port 1 與 Port 2 之間<strong>串聯</strong>一顆電阻 $R = 50\,\Omega$，求其 $[S]$ 矩陣並檢驗損耗。</p>
+        <ol>
+          <li>因網路對稱且互易，故 $S_{11} = S_{22}$、$S_{21} = S_{12}$。</li>
+          <li>令 Port 2 接匹配負載 $Z_0 = 50\,\Omega$（使 $a_2 = 0$），則從 Port 1 看入之總阻抗為 $Z_{\text{in}} = R + Z_0 = 100\,\Omega$：
+            $$S_{11} = \frac{Z_{\text{in}} - Z_0}{Z_{\text{in}} + Z_0} = \frac{R}{R + 2Z_0} = \frac{50}{50 + 100} = \mathbf{\frac{1}{3}}$$
+          </li>
+          <li>由分壓求傳輸波（在源阻抗 $Z_0$ 與負載 $Z_0$ 系統中，串聯阻抗 $Z$ 之 $S_{21} = \frac{2V_2}{V_S} = \frac{2Z_0}{Z + 2Z_0}$）：
+            $$S_{21} = \frac{2Z_0}{R + 2Z_0} = \frac{100}{150} = \mathbf{\frac{2}{3}}$$
+          </li>
+          <li><strong>能量驗算</strong>：$|S_{11}|^2 + |S_{21}|^2 = \left(\frac{1}{3}\right)^2 + \left(\frac{2}{3}\right)^2 = \frac{5}{9} &lt; 1$，少掉的 $\frac{4}{9}$ 功率即消耗在串聯電阻 $R$ 上轉為熱能！</li>
+        </ol>
+        <p><strong>考場必背兩大基礎二埠公式</strong>（並聯電容實例詳見 <a href="past_exams.html#y09-q3">2009 Q3 考古題</a>）：</p>
+        $$\text{串聯阻抗 } Z：\ S_{11}=S_{22}=\frac{Z}{Z+2Z_0},\ \ S_{21}=S_{12}=\frac{2Z_0}{Z+2Z_0}$$
+        $$\text{並聯導納 } Y：\ S_{11}=S_{22}=\frac{-Y Z_0}{2+Y Z_0},\ \ S_{21}=S_{12}=\frac{2}{2+Y Z_0}$$
+      </div>
+
+      <div class="callout example">
+        <div class="callout-title">例題 3（非匹配負載效應）：為什麼 $\Gamma_{\text{in}} \neq S_{11}$？</div>
+        <p>承<strong>例題 1</strong> 之 LNA，若埠 2 改接不匹配負載 $\Gamma_L = 0.5\angle 0^\circ$（例如 $Z_L = 150\,\Omega$），求此時從輸入埠實際看到的反射係數 $\Gamma_{\text{in}}$。</p>
+        <p>代入 $\Gamma_{\text{in}} = S_{11} + \dfrac{S_{12} S_{21} \Gamma_L}{1 - S_{22}\Gamma_L}$（其中 $S_{12} S_{21} = (0.05\angle 90^\circ)(5\angle 120^\circ) = 0.25\angle 210^\circ$、$S_{22} = -0.1$）：</p>
+        $$\Gamma_{\text{in}} = 0.2 + \frac{(0.25\angle 210^\circ)(0.5)}{1 - (-0.1)(0.5)} = 0.2 + \frac{0.125(-\frac{\sqrt{3}}{2} - j\frac{1}{2})}{1.05} \approx 0.2 + (-0.1031 - j0.0595) \approx \mathbf{0.0969 - j0.0595} \approx \mathbf{0.114\angle -31.6^\circ}$$
+        <p>可見即使 $S_{12}$ 只有 $0.05$（$-26\text{ dB}$ 隔離），只要正向增益夠大且負載失配，實際輸入反射係數仍會從 $0.2\angle 0^\circ$ 明顯偏移至 $0.114\angle -31.6^\circ$——這正是設計高增益 RF 放大器時必須檢查<strong>雙向匹配與穩定圓</strong>的原因！</p>
+      </div>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能不查表說出 Smith Chart 上短路、開路、匹配、感性／容性區、等 $r$ 圓與等 $g$ 圓的位置。</li>
+        <li>牢記 WTG（往源）為順時針、一圈 $0.5\lambda$，且跨 0 刻度時記得加 $0.5$。</li>
+        <li>清楚分辨串聯 $L/C$（沿等 $r$ 圓）與並聯 $L/C$（沿等 $g$ 圓）的移動方向。</li>
+        <li>理解 $S_{11}$ 是在 $a_2=0$（埠 2 匹配）下測得，當負載不匹配時 $\Gamma_{\text{in}} \neq S_{11}$。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="ch02_transmission_line.html">← 上一章：Ch.2 傳輸線基礎</a>
+        <a href="ch04_matching.html">下一章：Ch.4 阻抗匹配網路設計 →</a>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    function updateCalc() {
+      const Z0 = parseFloat(document.getElementById('z0').value) || 50;
+      const R = parseFloat(document.getElementById('rl').value) || 0;
+      const X = parseFloat(document.getElementById('xl').value) || 0;
+      const d = parseFloat(document.getElementById('dlam').value) || 0;
+      const r = R / Z0, x = X / Z0;
+      const denomY = r*r + x*x;
+      const g = denomY > 0 ? r / denomY : Infinity;
+      const b = denomY > 0 ? -x / denomY : 0;
+      // Gamma = (z-1)/(z+1)
+      const nr = r - 1, ni = x, dr = r + 1, di = x;
+      const d2 = dr*dr + di*di;
+      const u = (nr*dr + ni*di) / d2;
+      const v = (ni*dr - nr*di) / d2;
+      const mag = Math.hypot(u, v);
+      const ang = Math.atan2(v, u) * 180 / Math.PI;
+      const vswr = mag < 0.999999 ? (1 + mag) / (1 - mag) : Infinity;
+      const rl = mag > 0 ? -20 * Math.log10(mag) : Infinity;
+      // Rotate WTG by 2*beta*d = 4*pi*d clockwise
+      const phi = -4 * Math.PI * d;
+      const u2 = u * Math.cos(phi) - v * Math.sin(phi);
+      const v2 = u * Math.sin(phi) + v * Math.cos(phi);
+      const z2d = (1 - u2)*(1 - u2) + v2*v2;
+      const r2 = (1 - u2*u2 - v2*v2) / z2d;
+      const x2 = (2 * v2) / z2d;
+      const fmt = (n) => Number.isFinite(n) ? n.toFixed(3) : '∞';
+      const cpx = (a, c) => `${fmt(a)} ${c >= 0 ? '+' : '-'} j${fmt(Math.abs(c))}`;
+      document.getElementById('calcOut').innerHTML =
+        `正規化阻抗 z = ${cpx(r, x)} &nbsp;|&nbsp; 正規化導納 y = ${cpx(g, b)}<br>` +
+        `反射係數 Γ = ${cpx(u, v)} = ${fmt(mag)} ∠ ${fmt(ang)}°<br>` +
+        `VSWR = ${fmt(vswr)} &nbsp;|&nbsp; Return Loss = ${fmt(rl)} dB<br>` +
+        `往源移動 d=${d}λ 後：z_in = ${cpx(r2, x2)} &nbsp;⇒&nbsp; Z_in = ${cpx(r2*Z0, x2*Z0)} Ω`;
+    }
+    ['z0','rl','xl','dlam'].forEach(id => document.getElementById(id).addEventListener('input', updateCalc));
+    updateCalc();
+  </script>
+</body>
+</html>

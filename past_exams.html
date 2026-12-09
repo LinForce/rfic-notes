@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>歷屆考古題精解與考點總整理 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <style>
+    .exam-q {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      margin: 24px 0;
+      background: #ffffff;
+      box-shadow: 0 3px 12px rgba(15, 53, 87, 0.05);
+    }
+    .exam-q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .exam-q-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #eaf1f8;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .tag.score {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .tag.freq {
+      background: #e6f6f4;
+      color: #0f766e;
+    }
+    .q-prompt {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary-light);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 10px 0 16px;
+      font-size: 15.5px;
+    }
+    .ans-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid #059669;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 12px 0 16px;
+    }
+    .ans-box strong.ans-label {
+      color: #047857;
+    }
+    .section-divider {
+      background: linear-gradient(135deg, #0f3557 0%, #1d5d8f 100%);
+      color: #fff;
+      padding: 18px 24px;
+      border-radius: var(--radius);
+      margin: 36px 0 20px;
+    }
+    .section-divider h2 {
+      color: #fff;
+      border: none;
+      margin: 0 0 4px;
+      padding: 0;
+      font-size: 22px;
+    }
+    .section-divider p {
+      color: #dbeafe;
+      margin: 0;
+      font-size: 14.5px;
+    }
+    @media print {
+      .exam-q { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a class="active" href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>考古題目錄</h3>
+      <ul>
+        <li><a href="#overview">0. 命題趨勢與高頻考點</a></li>
+        <li><a href="#exam2009"><strong>Part I · 2009 期中考</strong></a></li>
+        <li><a href="#y09-q1">2009 Q1 電磁波參數</a></li>
+        <li><a href="#y09-q2">2009 Q2 傳輸線 $\Gamma$ 與 $Z_{\text{in}}$</a></li>
+        <li><a href="#y09-q3">2009 Q3 並聯電容 S 參數</a></li>
+        <li><a href="#y09-q4">2009 Q4 可用功率 (dBm)</a></li>
+        <li><a href="#y09-q5">2009 Q5 寬頻 LNA 四技術</a></li>
+        <li><a href="#y09-q6">2009 Q6 低相噪 QVCO 耦合</a></li>
+        <li><a href="#y09-q7">2009 Q7 ILFD vs Miller 除頻器</a></li>
+        <li><a href="#y09-q8">2009 Q8 超再生接收機缺點</a></li>
+        <li><a href="#exam2016"><strong>Part II · 2016 補考</strong></a></li>
+        <li><a href="#y16-q1">2016 Q1 電磁波參數 (2 GHz)</a></li>
+        <li><a href="#y16-q2">2016 Q2 傳輸線 $\Gamma, Z_{\text{in}}, \text{VSWR}$</a></li>
+        <li><a href="#y16-q3">2016 Q3 Smith 高通 L 型匹配</a></li>
+        <li><a href="#y16-q4">2016 Q4 靈敏度與 NF 計算</a></li>
+        <li><a href="#y16-q5">2016 Q5 IIP3 量測方法與圖</a></li>
+        <li><a href="#y16-q6-10">2016 Q6–Q10 儀器/接頭/CMRR</a></li>
+        <li><a href="#y16-q11">2016 Q11 訊號流程圖推導 $\Gamma_{\text{in}}$</a></li>
+        <li><a href="#y16-q12">2016 Q12 傳輸線 ABCD 矩陣</a></li>
+        <li><a href="#cheatsheet">Part III · 必背公式速查</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>收錄檔案（考古/）</strong><br>
+        <code>img106–109-1, img118.pdf</code><br>
+        <code>RFIC_2009_solution(_2).pdf</code><br>
+        <code>RFIC_2016.pdf</code><br>
+        共 2 份試卷 · 20 題完整精解
+      </div>
+    </aside>
+
+    <main>
+      <h1>歷屆考古題精解與高頻考點總整理</h1>
+      <p class="subtitle">完整收錄 <strong>2009 年期中考（8 題）</strong> 與 <strong>2016 年補考（12 題）</strong>，逐題提供參考答案、詳解步驟、互動級向量圖解、手寫解答勘誤與對應講義考點。</p>
+
+      <!-- ==================== SECTION 0: OVERVIEW ==================== -->
+      <h2 id="overview">0. 命題趨勢分析與高頻必考點</h2>
+      <p>比對 2009 年與 2016 年兩份試卷，可以發現射頻積體電路（<strong>RFIC</strong>, Radio Frequency Integrated Circuit）考試有極高的<strong>核心題型重複率</strong>與明確的出題脈絡：基礎微波計算（傳輸線、電磁波參數、散射參數 <strong>S</strong> 與鏈式傳輸參數 <strong>ABCD</strong> 矩陣、Smith Chart 匹配）佔比超過 <strong>50%–65%</strong>，其餘則著重於系統指標（靈敏度／雜訊係數 <strong>NF</strong> [Noise Figure]、輸入三階截點 <strong>IIP3</strong> [Input Third-Order Intercept Point] 量測）、射頻量測實務（接頭規格、向量網路分析儀 <strong>VNA</strong> [Vector Network Analyzer] 與共模拒斥比 <strong>CMRR</strong> [Common-Mode Rejection Ratio]）以及主動電路設計直覺（寬頻低雜訊放大器 <strong>LNA</strong> [Low-Noise Amplifier]、正交壓控振盪器 <strong>QVCO</strong> [Quadrature VCO]、除頻器、接收機架構）。</p>
+
+      <div class="callout">
+        <div class="callout-title">六大必拿分高頻考點（考前務必熟練推導）</div>
+        <ol>
+          <li><strong>PCB 電磁波三參數（2009 Q1、2016 Q1 連續命中！）</strong>：本質阻抗 $\eta = \sqrt{\mu/\varepsilon} \approx 377/\sqrt{\varepsilon_r}$（$\mu$ 為導磁率、$\varepsilon$ 為介電常數、$\varepsilon_r$ 為相對介電常數）、相速 $v_p = c/\sqrt{\varepsilon_r}$（$c \approx 3\times 10^8\text{ m/s}$ 為真空光速）、波長 $\lambda = v_p/f$（$f$ 為操作頻率）。務必註明假設非磁性基板（相對導磁率 $\mu_r = 1$）。</li>
+          <li><strong>無損傳輸線 $\Gamma(z)$、$Z_{\text{in}}$ 與 VSWR（2009 Q2、2016 Q2 連續命中！）</strong>：$\Gamma(z)$ 為位置 $z$ 處之電壓反射係數、$Z_{\text{in}}$ 為輸入阻抗、$\text{VSWR}$（Voltage Standing Wave Ratio）為電壓駐波比。從負載往訊號源移動距離 $L$ 時，反射係數相位為<strong>負號</strong> $\Gamma(-L) = \Gamma_0 e^{-j2\beta L}$（$\Gamma_0$ 為負載端反射係數、$\beta = 2\pi/\lambda$ 為相位常數），無損線沿線 $|\Gamma|$ 恆定故 VSWR 不變。</li>
+          <li><strong>雙埠網路矩陣推導（2009 Q3、2016 Q11、2016 Q12）</strong>：集總元件 S 參數、訊號流程圖（Mason's Rule）求輸入端反射係數 $\Gamma_{\text{in}}$、無損傳輸線 ABCD 矩陣（注意埠 2 電流方向慣例！）。</li>
+          <li><strong>Smith Chart 阻抗匹配（2016 Q3）</strong>：先辨別方向（由正規化負載阻抗 $z_L = Z_L/Z_0$ 轉換至正規化訊號源共軛阻抗 $z_S^* = (Z_S/Z_0)^*$，其中 $Z_0$ 為參考阻抗），再畫等正規化電阻圓（$r$ 圓）與等正規化電導圓（$g$ 圓）求交點，並由直流（DC）特性篩選<strong>高通（串聯電容 $C$ ＋ 並聯電感 $L$）</strong>或低通拓樸。</li>
+          <li><strong>系統規格與線性度計算／量測（2009 Q4、2016 Q4、2016 Q5）</strong>：訊號源最大可用功率 $P_{\text{avs}} = |V_S|^2/(8R_S)$（$V_S$ 為開路峰值電壓、$R_S$ 為訊號源內阻）、接收機靈敏度公式 $-174 + 10\log_{10}(\text{BW}) + \text{NF} + \text{SNR}_{\min}$（$\text{BW}$ 為系統頻寬、$\text{SNR}_{\min}$ 為最小需求訊噪比）、雙音測試求 IIP3。</li>
+          <li><strong>主動電路與架構觀念題（2009 Q5–Q8）</strong>：寬頻 LNA 四法、QVCO 耦合比較（Super-harmonic &gt; Series &gt; Parallel）、注入鎖定除頻器（<strong>ILFD</strong>, Injection-Locked Frequency Divider）vs Miller 除頻器之頻率與鎖定範圍權衡、超再生接收機選擇性差。</li>
+        </ol>
+      </div>
+
+      <div class="callout pitfall">
+        <div class="callout-title">考古題手寫解答中的真實扣分陷阱（已幫你避雷！）</div>
+        <ul>
+          <li><strong>陷阱 1（<code>img118.pdf</code> Q2 筆誤）</strong>：該手寫筆記誤將 $\Gamma(-L)$ 寫成 $\Gamma_0 e^{+j2\beta L}$ 且 $Z_{\text{in}}$ 寫成 $\tan(\beta(-L))$，<strong>正負號相反</strong>！正確應為 $\Gamma(-L) = \Gamma_0 e^{-j2\beta L}$ 與 $+\tan(\beta L)$。</li>
+          <li><strong>陷阱 2（<code>RFIC_2009_solution_2.pdf</code> Q4 拿 0 分）</strong>：題目給「峰值 0.25 V 串聯 $75\,\Omega$」，該生誤假設系統特性阻抗 $Z_0=50\,\Omega$ 並反推訊號源電壓 $V_G$。正確做法是直接對源本身求最大可用功率 $P_{\text{avs}} = \frac{|V_S|^2}{8R_S}$（共軛匹配條件為負載阻抗 $Z_L = R_S = 75\,\Omega$）。</li>
+          <li><strong>陷阱 3（<code>RFIC_2009_solution.pdf</code> Q6 拿 8/10 vs <code>solution_2</code> 拿 10/10）</strong>：僅寫出 Super-harmonic QVCO 拿 8 分；同時說明「Super-harmonic 最佳，其次為 Series-coupled QVCO（優於 Parallel-coupled）」並正確畫出電路可拿滿分 10 分。</li>
+          <li><strong>陷阱 4（<code>RFIC_2016.pdf</code> Q2 與 Q12 題圖細節）</strong>：2016 Q2 題圖將左端誤印為 <code>z = L</code>（箭頭 $+z$ 朝右、$0$ 在右側，實質代表距離負載 $L$ 即 $z=-L$）；2016 Q12 題圖中埠 2 電流 $i_2$ 箭頭<strong>朝左流入</strong>埠 2，套用標準 ABCD 定義時須以 $-i_2$ 代入。</li>
+        </ul>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>年份／題號</th>
+              <th>核心考點</th>
+              <th>配分</th>
+              <th>對應講義章節</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="#y09-q1">2009 Q1</a> / <a href="#y16-q1">2016 Q1</a></td><td>PCB 電磁波本質阻抗 $\eta$、相速 $v_p$、波長 $\lambda$</td><td>10% / 10%</td><td><a href="ch02_transmission_line.html">Ch.2 傳輸線</a></td></tr>
+            <tr><td><a href="#y09-q2">2009 Q2</a> / <a href="#y16-q2">2016 Q2</a></td><td>無損傳輸線 $\Gamma(0)$、$\Gamma(-L)$、$Z_{\text{in}}$、VSWR</td><td>20% / 15%</td><td><a href="ch02_transmission_line.html">Ch.2 傳輸線</a></td></tr>
+            <tr><td><a href="#y09-q3">2009 Q3</a></td><td>並聯電容二埠 S 參數推導</td><td>20%</td><td><a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a></td></tr>
+            <tr><td><a href="#y09-q4">2009 Q4</a></td><td>訊號源最大可用功率 $P_{\text{avs}}$（dBm 換算）</td><td>10%</td><td><a href="ch02_transmission_line.html">Ch.2</a> / <a href="ch06_rf_amplifier.html">Ch.6</a></td></tr>
+            <tr><td><a href="#y09-q5">2009 Q5</a></td><td>寬頻 LNA 四大設計技術與原理</td><td>10%</td><td><a href="ch06_rf_amplifier.html">Ch.6 RF 放大器</a></td></tr>
+            <tr><td><a href="#y09-q6">2009 Q6</a></td><td>低相位雜訊正交 LC-VCO（QVCO）耦合技術與電路圖</td><td>10%</td><td><a href="ch08_oscillators.html">Ch.8 振盪器</a></td></tr>
+            <tr><td><a href="#y09-q7">2009 Q7</a></td><td>Injection-Locked Divider vs Miller Divider 比較</td><td>10%</td><td><a href="ch07_mixer.html">Ch.7</a> / <a href="ch08_oscillators.html">Ch.8</a></td></tr>
+            <tr><td><a href="#y09-q8">2009 Q8</a></td><td>超再生接收機（Super-regenerative Receiver）主要缺點</td><td>10%</td><td><a href="ch01_transceiver.html">Ch.1 收發機</a></td></tr>
+            <tr><td><a href="#y16-q3">2016 Q3</a></td><td>Smith Chart 高通 L 型匹配設計（$Z_0=75\,\Omega, 1\text{ GHz}$）</td><td>10%</td><td><a href="ch04_matching.html">Ch.4 阻抗匹配</a></td></tr>
+            <tr><td><a href="#y16-q4">2016 Q4</a></td><td>2.4 GHz OFDM 接收機靈敏度反推雜訊係數 NF</td><td>15%</td><td><a href="ch01_transceiver.html">Ch.1 收發機</a></td></tr>
+            <tr><td><a href="#y16-q5">2016 Q5</a></td><td>RF 放大器 IIP3 雙音量測方法、公式與作圖</td><td>10%</td><td><a href="ch06_rf_amplifier.html">Ch.6 RF 放大器</a></td></tr>
+            <tr><td><a href="#y16-q6-10">2016 Q6–Q10</a></td><td>高頻接頭頻寬/相容性、進階 VNA 量測項目、差動 CMRR</td><td>10%</td><td><a href="ch03_smith_chart_sparam.html">Ch.3</a> / 量測實務</td></tr>
+            <tr><td><a href="#y16-q11">2016 Q11</a></td><td>由訊號流程圖推導含負載反射之 $\Gamma_{\text{in}}$</td><td>15%</td><td><a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a></td></tr>
+            <tr><td><a href="#y16-q12">2016 Q12</a></td><td>無損傳輸線 ABCD 矩陣推導</td><td>15%</td><td><a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ==================== PART I: 2009 MIDTERM ==================== -->
+      <div class="section-divider" id="exam2009">
+        <h2>Part I · 2009 年 RFIC 期中考（RFIC Design Midterm Exam）</h2>
+        <p>日期：June 3, 2009｜共 8 題，滿分 100%｜參考檔案：<code>img106–109-1.pdf</code>、<code>img118.pdf</code>、<code>RFIC_2009_solution.pdf</code>、<code>RFIC_2009_solution_2.pdf</code></p>
+      </div>
+
+      <!-- 2009 Q1 -->
+      <article class="exam-q" id="y09-q1">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q1｜PCB 中電磁波的本質阻抗、相速與波長</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <span class="tag freq">兩年必考</span>
+            <a class="tag" href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Compute the intrinsic impedance, phase velocity, and wavelength of an EM wave in a printed circuit board whose relative dielectric constant is 4.6. Assume the frequency is 1 GHz. ($\mu_0 = 4\pi \times 10^{-7}\text{ H/m}$, $\varepsilon_0 = 8.85 \times 10^{-12}\text{ F/m}$).
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（假設非磁性基板 $\mu_r = 1$）：</strong><br>
+          本質阻抗 $\eta \approx \mathbf{175.7\,\Omega}$；相速 $v_p \approx \mathbf{1.40 \times 10^8\text{ m/s}}$；波長 $\lambda \approx \mathbf{0.140\text{ m}}$（$14.0\text{ cm}$）。
+        </div>
+        <h4>詳細解題步驟</h4>
+        <ol>
+          <li><strong>聲明基板假設</strong>：一般 FR-4 PCB 基板為非磁性介質，故令相對導磁率 $\mu_r = 1$，導磁率 $\mu = \mu_r \mu_0 = \mu_0$（$\mu_0$ 為真空導磁率），介電常數 $\varepsilon = \varepsilon_r \varepsilon_0 = 4.6 \varepsilon_0$（$\varepsilon_0$ 為真空介電常數）。</li>
+          <li><strong>本質阻抗（Intrinsic Impedance）</strong>（其中 $\eta_0 = \sqrt{\mu_0/\varepsilon_0} \approx 377\,\Omega$ 為自由空間本質阻抗）：
+            $$\eta = \sqrt{\frac{\mu}{\varepsilon}} = \sqrt{\frac{\mu_0}{\varepsilon_r \varepsilon_0}} = \frac{\eta_0}{\sqrt{\varepsilon_r}} = \sqrt{\frac{4\pi \times 10^{-7}}{4.6 \times 8.85 \times 10^{-12}}} \approx \frac{376.8}{\sqrt{4.6}} \approx \mathbf{175.69\,\Omega}$$
+          </li>
+          <li><strong>相速（Phase Velocity）</strong>：
+            $$v_p = \frac{1}{\sqrt{\mu\varepsilon}} = \frac{c}{\sqrt{\mu_r \varepsilon_r}} = \frac{1}{\sqrt{4\pi \times 10^{-7} \times 4.6 \times 8.85 \times 10^{-12}}} \approx \frac{3 \times 10^8}{\sqrt{4.6}} \approx \mathbf{1.398 \times 10^8\text{ m/s}}$$
+          </li>
+          <li><strong>波長（Wavelength）</strong>：
+            $$\lambda = \frac{v_p}{f} = \frac{1.398 \times 10^8}{1 \times 10^9} \approx \mathbf{0.1398\text{ m}} \approx 14.0\text{ cm}$$
+          </li>
+        </ol>
+        <div class="callout">
+          <div class="callout-title">考點重點與物理意義</div>
+          <ul>
+            <li><strong>什麼是本質阻抗（Intrinsic Impedance, $\eta$）？</strong>指平面電磁波在均勻介質中傳播時，<strong>電場與磁場振幅之比 $\eta = |E|/|H| = \sqrt{\mu/\varepsilon}$</strong>（單位 $\Omega$），完全由材料本身特性決定，是傳輸線特性阻抗 $Z_0 = V^+/I^+$ 在電磁場域的直接對應概念。</li>
+            <li>速算記憶：自由空間 $\eta_0 = \sqrt{\mu_0/\varepsilon_0} \approx 120\pi \approx 377\,\Omega$，$c = 3 \times 10^8\text{ m/s}$，在介電常數 $\varepsilon_r$ 的均勻無損介質中，$\eta$、$v_p$、$\lambda$ 三者皆縮小為 $1/\sqrt{\varepsilon_r}$ 倍。</li>
+            <li>考試作答時記得寫出 <strong>assume $\mu_r = 1$</strong>（閱卷老師特別看重此物理假設）。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 2009 Q2 -->
+      <article class="exam-q" id="y09-q2">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q2｜端接負載無損傳輸線之反射係數與輸入阻抗</h3>
+          <div class="tag-row">
+            <span class="tag score">20% (12%+8%)</span>
+            <span class="tag freq">兩年必考</span>
+            <a class="tag" href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>The following terminated lossless transmission line has the intrinsic impedance $Z_0$. Please find the reflection coefficients at $z = 0$ and $z = -L$. (12%) What is the impedance $Z_{\text{in}}$ at $z = -L$? (8%)<br>
+          （附圖：負載 $Z_L$ 位於 $z=0$，輸入端 $Z_{\text{in}}$ 位於 $z=-L$，$+z$ 軸朝右指向負載。）
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案：</strong><br>
+          $$\Gamma(0) = \Gamma_0 = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad \Gamma(-L) = \Gamma_0 e^{-j2\beta L} = \frac{Z_L - Z_0}{Z_L + Z_0} e^{-j2\beta L}$$
+          $$Z_{\text{in}}(-L) = Z_0 \frac{1 + \Gamma(-L)}{1 - \Gamma(-L)} = Z_0 \frac{Z_L + j Z_0 \tan(\beta L)}{Z_0 + j Z_L \tan(\beta L)}$$
+        </div>
+        <h4>詳細推導步驟</h4>
+        <ol>
+          <li>無損傳輸線上的電壓相量 $V(z)$ 與電流相量 $I(z)$ 行波解（$V^+$ 為沿 $+z$ 傳播之入射波電壓振幅，$V^-$ 為沿 $-z$ 傳播之反射波電壓振幅）：
+            $$V(z) = V^+ e^{-j\beta z} + V^- e^{+j\beta z}, \qquad I(z) = \frac{V^+}{Z_0} e^{-j\beta z} - \frac{V^-}{Z_0} e^{+j\beta z}$$
+          </li>
+          <li>在負載端 $z = 0$ 處，由邊界條件 $Z_L = \frac{V(0)}{I(0)} = Z_0 \frac{V^+ + V^-}{V^+ - V^-} = Z_0 \frac{1 + \Gamma_0}{1 - \Gamma_0}$，反解得：
+            $$\Gamma(0) = \Gamma_0 = \frac{V^-}{V^+} = \frac{Z_L - Z_0}{Z_L + Z_0}$$
+          </li>
+          <li>任意位置 $z$ 之反射係數定義為反射波與入射波電壓之比：
+            $$\Gamma(z) = \frac{V^- e^{+j\beta z}}{V^+ e^{-j\beta z}} = \Gamma_0 e^{+j2\beta z}$$
+            代入 $z = -L$（向訊號源移動距離 $L$），即得：
+            $$\Gamma(-L) = \Gamma_0 e^{-j2\beta L}$$
+          </li>
+          <li>在 $z = -L$ 處之輸入阻抗：
+            $$Z_{\text{in}}(-L) = \frac{V(-L)}{I(-L)} = Z_0 \frac{V^+ e^{j\beta L} + V^- e^{-j\beta L}}{V^+ e^{j\beta L} - V^- e^{-j\beta L}} = Z_0 \frac{1 + \Gamma_0 e^{-j2\beta L}}{1 - \Gamma_0 e^{-j2\beta L}}$$
+            將 $\Gamma_0 = \frac{Z_L - Z_0}{Z_L + Z_0}$ 與尤拉公式 $e^{\pm j\beta L} = \cos(\beta L) \pm j\sin(\beta L)$ 代入化簡：
+            $$Z_{\text{in}}(-L) = Z_0 \frac{(Z_L+Z_0)e^{j\beta L} + (Z_L-Z_0)e^{-j\beta L}}{(Z_L+Z_0)e^{j\beta L} - (Z_L-Z_0)e^{-j\beta L}} = Z_0 \frac{Z_L \cos(\beta L) + j Z_0 \sin(\beta L)}{Z_0 \cos(\beta L) + j Z_L \sin(\beta L)} = Z_0 \frac{Z_L + j Z_0 \tan(\beta L)}{Z_0 + j Z_L \tan(\beta L)}$$
+          </li>
+        </ol>
+        <div class="callout pitfall">
+          <div class="callout-title">勘誤與記憶法（避開 <code>img118.pdf</code> 的正負號錯誤！）</div>
+          <p>往訊號源方向移動距離 $L$ 時，入射波領先 $e^{+j\beta L}$、反射波落後 $e^{-j\beta L}$，兩者相除產生<strong>相位延遲 $e^{-j2\beta L}$</strong>（在 Smith Chart 上為<strong>順時針旋轉</strong> $2\beta L$）。記憶檢驗：若負載短路 $Z_L=0$ 且線很短（$\beta L \ll 1$），一段短的短路傳輸線應呈<strong>電感性</strong> $Z_{\text{in}} = +j Z_0 \tan(\beta L)$，由此可立刻確認公式分子為 <strong>$+j Z_0 \tan(\beta L)$</strong>！</p>
+        </div>
+      </article>
+
+      <!-- 2009 Q3 -->
+      <article class="exam-q" id="y09-q3">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q3｜並聯電容二埠網路之散射參數（S-Parameters）</h3>
+          <div class="tag-row">
+            <span class="tag score">20%</span>
+            <a class="tag" href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Please find the scattering parameters of the shunt-connected capacitor at frequency $\omega$（角頻率 $\omega = 2\pi f$）.<br>
+          （附圖：Port 1 與 Port 2 之間並聯一顆電容 $C$ 至地。）
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（設埠參考阻抗為 $Z_0$；$S_{11}, S_{22}$ 為埠 1、埠 2 反射係數，$S_{21}, S_{12}$ 為正向傳輸增益與反向隔離度）：</strong>
+          $$[S] = \begin{bmatrix} S_{11} & S_{12} \\ S_{21} & S_{22} \end{bmatrix} = \begin{bmatrix} \dfrac{-j\omega C Z_0}{2 + j\omega C Z_0} & \dfrac{2}{2 + j\omega C Z_0} \\[10pt] \dfrac{2}{2 + j\omega C Z_0} & \dfrac{-j\omega C Z_0}{2 + j\omega C Z_0} \end{bmatrix}$$
+        </div>
+        <h4>解法一：直接由 S 參數定義推導（最直覺、不易背錯公式）</h4>
+        <ol>
+          <li>由於電路為<strong>對稱（Symmetric）且互易（Reciprocal）</strong>網路，故 $S_{11} = S_{22}$ 且 $S_{21} = S_{12}$。</li>
+          <li>令 Port 2 端接匹配負載 $Z_0$（使埠 2 入射功率波 $a_2 = 0$；一般定義 $a_k, b_k$ 分別為第 $k$ 埠之入射波與反射／輸出波），則從 Port 1 看進去的等效負載阻抗為電容與 $Z_0$ 並聯：
+            $$Z_{\text{in}} = \frac{1}{j\omega C} \parallel Z_0 = \frac{Z_0}{1 + j\omega C Z_0}$$
+          </li>
+          <li><strong>求 $S_{11}$</strong>（輸入反射係數）：
+            $$S_{11} = \left.\frac{b_1}{a_1}\right|_{a_2=0} = \frac{Z_{\text{in}} - Z_0}{Z_{\text{in}} + Z_0} = \frac{\frac{Z_0}{1+j\omega C Z_0} - Z_0}{\frac{Z_0}{1+j\omega C Z_0} + Z_0} = \frac{1 - (1 + j\omega C Z_0)}{1 + (1 + j\omega C Z_0)} = \frac{-j\omega C Z_0}{2 + j\omega C Z_0}$$
+          </li>
+          <li><strong>求 $S_{21}$</strong>（因並聯結構，埠 2 與埠 1 總電壓相等 $V_2 = V_1 = V_1^+ + V_1^- = V_1^+(1 + \Gamma)$，且 $a_2=0 \Rightarrow V_2 = V_2^-$）：
+            $$S_{21} = \left.\frac{b_2}{a_1}\right|_{a_2=0} = \frac{V_2^-}{V_1^+} = 1 + S_{11} = 1 + \frac{-j\omega C Z_0}{2 + j\omega C Z_0} = \frac{2}{2 + j\omega C Z_0}$$
+          </li>
+        </ol>
+        <h4>解法二：電路分壓法求 $S_{21} = 2V_2/V_G$（對照 <code>RFIC_2009_solution_2.pdf</code> 滿分寫法，最萬用！）</h4>
+        <ol>
+          <li>在 Port 1 接上訊號源 $V_G$ 串聯內阻 $Z_0$，Port 2 接上匹配負載 $Z_0$（滿足 $a_2 = 0$）。</li>
+          <li><strong>恆等式由來</strong>：由埠 1 KVL 得 $V_G = V_1 + Z_0 I_1 \Rightarrow a_1 = \frac{V_1 + Z_0 I_1}{2\sqrt{Z_0}} = \frac{V_G}{2\sqrt{Z_0}}$；由埠 2 匹配無反向波得 $b_2 = \frac{V_2}{\sqrt{Z_0}}$。兩式相除即得萬用公式（適用於任意兩埠同為 $Z_0$ 的電路）：
+            $$S_{21} = \left.\frac{b_2}{a_1}\right|_{a_2=0} = \frac{2 V_2}{V_G}$$
+          </li>
+          <li>令電容與埠 2 負載並聯之等效阻抗為 $Z_{RC} = \frac{1}{j\omega C} \parallel Z_0 = \frac{Z_0}{1 + j\omega C Z_0}$，由簡單分壓得 $V_2 = \frac{Z_{RC}}{Z_{RC} + Z_0} V_G$，直接代入得：
+            $$S_{21} = S_{12} = \frac{2 V_2}{V_G} = \frac{2 Z_{RC}}{Z_{RC} + Z_0} = \frac{2}{2 + j\omega C Z_0}$$
+          </li>
+        </ol>
+        <h4>解法三：先寫 ABCD 矩陣再轉換為 S 參數（對照 <code>img107.pdf</code>）</h4>
+        <p>並聯導納（Admittance）$Y = j\omega C$ 之鏈式傳輸（ABCD）矩陣為 $\begin{bmatrix} A & B \\ C & D \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ j\omega C & 1 \end{bmatrix}$，轉換分母 $\Delta = A + B/Z_0 + C Z_0 + D = 2 + j\omega C Z_0$，代入 ABCD 轉 S 公式即得相同結果。</p>
+        <div class="callout">
+          <div class="callout-title">考點與快速物理驗算</div>
+          <ul>
+            <li><strong>極限驗算</strong>：$\omega \to 0$（DC）電容開路 $\Rightarrow S_{11}=0, S_{21}=1$（全穿透）；$\omega \to \infty$ 電容短路 $\Rightarrow S_{11}=-1, S_{21}=0$（全反射且反相）。</li>
+            <li><strong>無損檢驗</strong>：$|S_{11}|^2 + |S_{21}|^2 = \frac{(\omega C Z_0)^2 + 4}{4 + (\omega C Z_0)^2} = 1$，完全符合無損網路能量守恆！</li>
+            <li><strong>延伸記憶</strong>：若改考「<strong>串聯電感 $L$ 或串聯阻抗 $Z$</strong>」，則 $S_{11} = \frac{Z}{Z + 2Z_0}$、$S_{21} = \frac{2Z_0}{Z + 2Z_0}$；並聯導納 $Y$ 則為 $S_{11} = \frac{-Y Z_0}{2 + Y Z_0}$、$S_{21} = \frac{2}{2 + Y Z_0}$。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 2009 Q4 -->
+      <article class="exam-q" id="y09-q4">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q4｜RF 訊號源之最大可用功率（Available Power in dBm）</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <a class="tag" href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+            <a class="tag" href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>An RF source consists of a sine wave of peak amplitude 0.25 V in series with 75 ohm. What is the available power from this source in dBm?
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案：</strong>$P_{\text{avs}} \approx \mathbf{0.1042\text{ mW}} \approx \mathbf{-9.82\text{ dBm}}$。
+        </div>
+        <h4>詳細解題步驟</h4>
+        <ol>
+          <li>訊號源等效為開路峰值電壓 $V_S = 0.25\text{ V}$（正弦波峰值）串聯內阻 $R_S = 75\,\Omega$。</li>
+          <li>當負載達成共軛匹配（$Z_L = Z_S^* = 75\,\Omega$，此處負載電阻 $R_L = R_S = 75\,\Omega$）時，訊號源送出最大可用功率（Available Power）：
+            <ul>
+              <li>分壓後負載兩端峰值電壓為 $V_L = \frac{V_S}{2} = 0.125\text{ V}$。</li>
+              <li>因給定為<strong>峰值（Peak）</strong>而非有效值（RMS, Root Mean Square），計算平均功率須乘以 $\frac{1}{2}$：
+                $$P_{\text{avs}} = \frac{1}{2} \frac{|V_L|^2}{R_L} = \frac{1}{2} \frac{(V_S/2)^2}{R_S} = \frac{|V_S|^2}{8 R_S} = \frac{0.25^2}{8 \times 75} = \frac{0.0625}{600} \approx 1.0417 \times 10^{-4}\text{ W} = 0.10417\text{ mW}$$
+              </li>
+            </ul>
+          </li>
+          <li>換算為 <strong>dBm</strong>（以 $1\text{ mW}$ 為基準的分貝功率單位）：
+            $$P_{\text{avs}}(\text{dBm}) = 10 \log_{10}\!\left(\frac{0.10417\text{ mW}}{1\text{ mW}}\right) \approx \mathbf{-9.82\text{ dBm}}$$
+          </li>
+        </ol>
+        <div class="callout pitfall">
+          <div class="callout-title">高危險陷阱：Peak vs RMS 與「$8 R_S$」係數！</div>
+          <ul>
+            <li>若題目給 <strong>峰值（Peak amplitude, $V_{\text{peak}}$）</strong>：$P_{\text{avs}} = \dfrac{V_{\text{peak}}^2}{8 R_S}$；若給 <strong>有效值（RMS voltage, $V_{\text{rms}}$）</strong>：$P_{\text{avs}} = \dfrac{V_{\text{rms}}^2}{4 R_S}$；若給 <strong>峰對峰值（Peak-to-Peak, $V_{\text{pp}}$）</strong>：$P_{\text{avs}} = \dfrac{V_{\text{pp}}^2}{32 R_S}$。</li>
+            <li><strong>切勿自行假設 $50\,\Omega$ 負載！</strong> Available power 是訊號源本身的屬性，定義即為接上共軛匹配負載（此處為 $75\,\Omega$）時所能輸出的最大功率。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 2009 Q5 -->
+      <article class="exam-q" id="y09-q5">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q5｜寬頻低雜訊放大器（Broadband LNA）四大設計技術</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <a class="tag" href="ch06_rf_amplifier.html">Ch.6 RF 放大器</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Please list four techniques to achieve broad band design for low noise amplifiers and add short explanations about how these techniques work.
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（任選四項並簡述原理，完整列出五項供記憶）：</strong><br>
+          ① 電阻式負回授（Resistive Feedback）｜② 共閘極輸入級（Common-Gate Input Stage）｜③ 分布放大器（Distributed Amplifier）｜④ 多階帶通濾波器／LC 梯形輸入匹配（BPF / LC-Ladder Input Matching）｜⑤ 電感峰化（Inductive Peaking）。
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%">寬頻技術</th>
+                <th style="width:48%">核心運作原理（作答關鍵句）</th>
+                <th style="width:28%">優缺點取捨</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. 電阻式負回授</strong><br>(Resistive Shunt-Shunt Feedback)</td>
+                <td>在放大器輸入與輸出間並聯回授電阻 $R_f$（常串聯隔直電容 $C_{\text{DC}}$），利用負回授壓低輸入諧振槽的品質因子（Quality Factor）$Q$ 值，並使輸入阻抗在寬頻內近似 $Z_{\text{in}} \approx \frac{R_f + R_L}{1 + A_v} \approx R_S$（$A_v$ 為開迴路電壓增益），同時平坦化增益。</td>
+                <td>面積小、匹配寬；但 $R_f$ 會引入熱雜訊使 NF 略升且降低最大增益。</td>
+              </tr>
+              <tr>
+                <td><strong>2. 共閘極輸入級</strong><br>(Common-Gate, CG LNA)</td>
+                <td>從源極看入之輸入阻抗為實部 $Z_{\text{in}} \approx \frac{1}{g_m}$（$g_m$ 為電晶體跨導），只要偏壓調整使 $g_m = 1/R_S$（如 $20\text{ mS}$ 對應 $50\,\Omega$），即可在極寬頻率範圍達成輸入匹配；通常於源極並聯電感 $L_s$ 諧振掉輸入寄生電容（呈低 $Q$）。</td>
+                <td>天然寬頻匹配、線性度佳、反向隔離好；但受 $g_m R_S=1$ 限制，基本雜訊因數下限為 $1 + \gamma/\alpha$（$\gamma$ 為通道熱雜訊係數、$\alpha = g_m/g_{d0}$ 為跨導與零偏壓輸出電導比值，NF 約 $\ge 3\text{ dB}$）。</td>
+              </tr>
+              <tr>
+                <td><strong>3. 分布放大器</strong><br>(Distributed Amplifier)</td>
+                <td>將多級電晶體的閘源極寄生電容 $C_{gs}$ 與汲源極寄生電容 $C_{ds}$ 分別結合外部串聯電感 $L_g, L_d$，吸收為<strong>人工傳輸線（Artificial Transmission Line）</strong>（$Z_0 = \sqrt{L/C}$），消除傳統 RC 極點限制，使頻寬逼近截止頻率 $f_c = \frac{1}{\pi\sqrt{LC}}$，理論上可獲得極寬頻寬（增益頻寬積 $\text{GBW} \propto N f_T$，其中 $N$ 為級數、$f_T$ 為單位電流增益截止頻率）。</td>
+                <td>頻寬最寬（可達數十 GHz）；但多顆電感佔面積大、功耗高、NF 較差。</td>
+              </tr>
+              <tr>
+                <td><strong>4. 多階 LC 梯形／帶通濾波器匹配</strong><br>(BPF / LC-Ladder Input Matching)</td>
+                <td>以多階（如 Chebyshev 3 階）LC 帶通濾波器（BPF）網路取代傳統窄頻單一 $L_g$ 匹配，將輸入電晶體之 $C_{gs}$ 融入濾波器末端，透過多極點平坦化通帶，降低等效 $Q$ 值以實現寬頻輸入匹配。</td>
+                <td>純無損被動匹配、NF 表現佳；但需多顆片上電感，面積較大且受電感損耗限制。</td>
+              </tr>
+              <tr>
+                <td><strong>5. 電感峰化（補充）</strong><br>(Shunt / Series Inductive Peaking)</td>
+                <td>在汲極負載電阻 $R_D$ 串聯電感（Shunt Peaking）或在級間串聯電感，引入一個<strong>零點（Zero）</strong>來補償寄生電容造成的主極點衰減，可將 $-3\text{ dB}$ 頻寬延伸約 $1.7\sim 1.8$ 倍。</td>
+                <td>不增加額外直流功耗，常用於高速寬頻級間負載。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 2009 Q6 -->
+      <article class="exam-q" id="y09-q6">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q6｜低相位雜訊正交 LC-VCO（QVCO）耦合技術與電路圖</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <a class="tag" href="ch08_oscillators.html">Ch.8 振盪器</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>For low phase noise, quadrature LC-VCO design under the same power consumption, what is the better coupling technique? Please draw the schematic diagram of this kind of coupled QVCO.
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（滿分寫法）：</strong><br>
+          在相同功耗下，能達到最低相位雜訊的最佳耦合技術為 <strong>Super-Harmonic Coupled QVCO（二次諧波／尾端變壓器耦合 QVCO）</strong>；若僅比較主動電晶體直接耦合架構，則 <strong>Series-Coupled QVCO（S-QVCO，串聯耦合）</strong> 明顯優於 Parallel-Coupled QVCO（P-QVCO，並聯耦合）。
+        </div>
+        <h4>物理原因解析（為什麼比 Parallel-Coupled QVCO 好？）</h4>
+        <ul>
+          <li><strong>Parallel-Coupled QVCO（P-QVCO）的缺點</strong>：將耦合電晶體直接與主交叉耦合對並聯，會產生嚴重的「<strong>相位雜訊 vs 相位誤差權衡</strong>」——耦合電流越大相位越準，但耦合電晶體注入大量額外雜訊且拉偏振盪頻率使 LC Tank 偏離諧振點、等效 $Q$ 值大幅下降，相位雜訊惡化；且在相同總功耗下會分走主核電流。</li>
+          <li><strong>Super-Harmonic Coupled QVCO（最佳）</strong>：利用兩個 LC-VCO 尾端共模節點天然存在二次諧波角頻率 <strong>$2\omega_0$</strong>（$\omega_0$ 為振盪器基頻角頻率）訊號的特性，透過反相耦合變壓器（Transformer）強迫兩組 VCO 的 $2\omega_0$ 尾端節點呈 $180^\circ$ 反相，進而使基頻 $\omega_0$ 鎖定在精確的 <strong>$90^\circ$ 正交關係</strong>。<strong>優點</strong>：不需額外耦合電晶體（零額外主動雜訊與零額外直流功耗！）、不降低主 Tank $Q$ 值，且尾端 $2\omega_0$ 諧振同時濾除尾電流雜訊！</li>
+          <li><strong>Series-Coupled QVCO（S-QVCO，次佳）</strong>：將耦合電晶體與主交叉耦合電晶體<strong>串聯堆疊（Cascode-like）</strong>共用同一條直流電流（Current Reuse），不額外耗電；且堆疊結構抑制了耦合電晶體的閃爍雜訊與熱雜訊對 Tank 的直接注入，在相同功耗下相位雜訊遠優於 P-QVCO。</li>
+        </ul>
+
+        <div class="figure-box">
+          <svg viewBox="0 0 760 310" width="740" height="300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="12">
+            <!-- Left: Super-Harmonic Coupled QVCO -->
+            <rect x="8" y="8" width="360" height="294" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="188" y="28" text-anchor="middle" font-weight="700" font-size="13.5" fill="#0f3557">(A) Super-Harmonic Coupled QVCO（最佳）</text>
+            <!-- VDD rail -->
+            <line x1="55" y1="48" x2="320" y2="48" stroke="#0f3557" stroke-width="2"/>
+            <text x="188" y="43" text-anchor="middle" font-size="11" fill="#0f3557">VDD</text>
+            <!-- VCO 1 (I) -->
+            <line x1="105" y1="48" x2="105" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+            <path d="M72,62 L138,62 M72,62 L72,115 M138,62 L138,115" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <!-- Tank 1 inductor & varactor -->
+            <rect x="64" y="68" width="16" height="26" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="72" y="85" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <rect x="130" y="68" width="16" height="26" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="138" y="85" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <line x1="72" y1="104" x2="96" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="96" y1="97" x2="96" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="102" y1="97" x2="102" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="108" y1="97" x2="108" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="114" y1="97" x2="114" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="114" y1="104" x2="138" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+            <text x="54" y="122" font-weight="700" fill="#0f3557">I+</text>
+            <text x="144" y="122" font-weight="700" fill="#0f3557">I-</text>
+            <!-- Cross-coupled pair 1 -->
+            <rect x="62" y="130" width="20" height="32" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="72" y="150" text-anchor="middle" font-size="10">M1</text>
+            <rect x="128" y="130" width="20" height="32" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="138" y="150" text-anchor="middle" font-size="10">M2</text>
+            <line x1="72" y1="115" x2="72" y2="130" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="138" y1="115" x2="138" y2="130" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="72" y1="122" x2="128" y2="146" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <line x1="138" y1="122" x2="82" y2="146" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <path d="M72,162 L72,180 L138,180 L138,162 M105,180 L105,205" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <text x="86" y="196" font-size="10" fill="#b45309">2ω₀</text>
+
+            <!-- VCO 2 (Q) -->
+            <line x1="270" y1="48" x2="270" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+            <path d="M237,62 L303,62 M237,62 L237,115 M303,62 L303,115" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <rect x="229" y="68" width="16" height="26" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="237" y="85" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <rect x="295" y="68" width="16" height="26" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="303" y="85" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <line x1="237" y1="104" x2="261" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="261" y1="97" x2="261" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="267" y1="97" x2="267" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="273" y1="97" x2="273" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="279" y1="97" x2="279" y2="111" stroke="#0d9488" stroke-width="2"/>
+            <line x1="279" y1="104" x2="303" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+            <text x="215" y="122" font-weight="700" fill="#0f3557">Q+</text>
+            <text x="308" y="122" font-weight="700" fill="#0f3557">Q-</text>
+            <rect x="227" y="130" width="20" height="32" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="237" y="150" text-anchor="middle" font-size="10">M3</text>
+            <rect x="293" y="130" width="20" height="32" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="303" y="150" text-anchor="middle" font-size="10">M4</text>
+            <line x1="237" y1="115" x2="237" y2="130" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="303" y1="115" x2="303" y2="130" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="237" y1="122" x2="293" y2="146" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <line x1="303" y1="122" x2="247" y2="146" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <path d="M237,162 L237,180 L303,180 L303,162 M270,180 L270,205" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <text x="276" y="196" font-size="10" fill="#b45309">2ω₀ (180°)</text>
+
+            <!-- Transformer at tail -->
+            <rect x="92" y="205" width="26" height="42" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+            <text x="105" y="230" text-anchor="middle" font-size="10.5" fill="#92400e">L_tail</text>
+            <circle cx="98" cy="212" r="2.5" fill="#92400e"/>
+            <rect x="257" y="205" width="26" height="42" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+            <text x="270" y="230" text-anchor="middle" font-size="10.5" fill="#92400e">L_tail</text>
+            <circle cx="263" cy="240" r="2.5" fill="#92400e"/>
+            <path d="M124,220 L250,220 M124,232 L250,232" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="188" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b45309">反相變壓器耦合 (k &lt; 0)</text>
+            <!-- Tail current source -->
+            <path d="M105,247 L105,264 L270,264 L270,247 M188,264 L188,274" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <circle cx="188" cy="284" r="10" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+            <text x="188" y="288" text-anchor="middle" font-size="9">2I</text>
+
+            <!-- Right: Series-Coupled QVCO -->
+            <rect x="392" y="8" width="360" height="294" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="572" y="28" text-anchor="middle" font-weight="700" font-size="13.5" fill="#0f3557">(B) Series-Coupled QVCO (S-QVCO，次佳)</text>
+            <line x1="435" y1="48" x2="705" y2="48" stroke="#0f3557" stroke-width="2"/>
+            <text x="572" y="43" text-anchor="middle" font-size="11" fill="#0f3557">VDD</text>
+            <!-- S-QVCO VCO 1 -->
+            <line x1="488" y1="48" x2="488" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+            <path d="M454,62 L522,62 M454,62 L454,105 M522,62 L522,105" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <rect x="446" y="68" width="16" height="24" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="454" y="84" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <rect x="514" y="68" width="16" height="24" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="522" y="84" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <text x="434" y="110" font-weight="700" fill="#0f3557">I+</text>
+            <text x="528" y="110" font-weight="700" fill="#0f3557">I-</text>
+            <!-- Upper coupling transistors (Q+, Q-) -->
+            <rect x="442" y="114" width="24" height="28" rx="3" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="454" y="132" text-anchor="middle" font-size="9.5" fill="#0f766e">Mc(Q+)</text>
+            <rect x="510" y="114" width="24" height="28" rx="3" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="522" y="132" text-anchor="middle" font-size="9.5" fill="#0f766e">Mc(Q-)</text>
+            <line x1="454" y1="105" x2="454" y2="114" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="522" y1="105" x2="522" y2="114" stroke="#1e293b" stroke-width="1.5"/>
+            <!-- Lower main cross-coupled pair -->
+            <rect x="442" y="156" width="24" height="28" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="454" y="174" text-anchor="middle" font-size="9.5">M1</text>
+            <rect x="510" y="156" width="24" height="28" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="522" y="174" text-anchor="middle" font-size="9.5">M2</text>
+            <line x1="454" y1="142" x2="454" y2="156" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="522" y1="142" x2="522" y2="156" stroke="#1e293b" stroke-width="1.5"/>
+            <path d="M454,184 L454,204 L522,204 L522,184 M488,204 L488,225" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <circle cx="488" cy="236" r="11" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+            <text x="488" y="240" text-anchor="middle" font-size="9.5">I_tail</text>
+
+            <!-- S-QVCO VCO 2 -->
+            <line x1="654" y1="48" x2="654" y2="62" stroke="#1e293b" stroke-width="1.6"/>
+            <path d="M620,62 L688,62 M620,62 L620,105 M688,62 L688,105" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <rect x="612" y="68" width="16" height="24" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="620" y="84" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <rect x="680" y="68" width="16" height="24" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="688" y="84" text-anchor="middle" font-size="10" fill="#0369a1">L</text>
+            <text x="598" y="110" font-weight="700" fill="#0f3557">Q+</text>
+            <text x="694" y="110" font-weight="700" fill="#0f3557">Q-</text>
+            <rect x="608" y="114" width="24" height="28" rx="3" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="620" y="132" text-anchor="middle" font-size="9.5" fill="#0f766e">Mc(I-)</text>
+            <rect x="676" y="114" width="24" height="28" rx="3" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="688" y="132" text-anchor="middle" font-size="9.5" fill="#0f766e">Mc(I+)</text>
+            <line x1="620" y1="105" x2="620" y2="114" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="688" y1="105" x2="688" y2="114" stroke="#1e293b" stroke-width="1.5"/>
+            <rect x="608" y="156" width="24" height="28" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="620" y="174" text-anchor="middle" font-size="9.5">M3</text>
+            <rect x="676" y="156" width="24" height="28" rx="3" fill="#fff" stroke="#1e293b"/>
+            <text x="688" y="174" text-anchor="middle" font-size="9.5">M4</text>
+            <line x1="620" y1="142" x2="620" y2="156" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="688" y1="142" x2="688" y2="156" stroke="#1e293b" stroke-width="1.5"/>
+            <path d="M620,184 L620,204 L688,204 L688,184 M654,204 L654,225" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+            <circle cx="654" cy="236" r="11" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+            <text x="654" y="240" text-anchor="middle" font-size="9.5">I_tail</text>
+            <text x="572" y="278" text-anchor="middle" font-size="11" fill="#0f766e">耦合電晶體串聯堆疊（共用電流，且一路正交反相連接）</text>
+          </svg>
+          <div class="figure-caption">圖 2009-Q6：Super-Harmonic Coupled QVCO（左）與 Series-Coupled QVCO（右）核心架構示意圖。</div>
+        </div>
+      </article>
+
+      <!-- 2009 Q7 -->
+      <article class="exam-q" id="y09-q7">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q7｜Injection-Locked Divider 與 Miller Divider 比較</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <a class="tag" href="ch07_mixer.html">Ch.7 混頻器</a>
+            <a class="tag" href="ch08_oscillators.html">Ch.8 振盪器</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>It is usually believed that the injection-locked divider can operate at higher frequency than the miller divider but the miller divider can have wider locking range than the injection-locked divider. Please explain why?
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案核心：</strong><br>
+          <strong>(1) 為什麼 ILFD 操作頻率較高？</strong> ILFD 的本體是一個 LC 振盪器，電路拓樸簡單、堆疊電晶體少、關鍵節點寄生電容小且能與電感諧振吸收，因此可輕易操作在極高頻（數十 GHz 至毫米波）。<br>
+          <strong>(2) 為什麼 Miller Divider 鎖定範圍較寬？</strong> Miller（再生式）除頻器的本體是「混頻器（Mixer）＋低通濾波器回授迴路」，不含高 $Q$ 窄頻自激諧振槽，混頻器本質上是寬頻電路，故能接受的輸入頻率變化範圍（Locking Range）大得多。
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>Injection-Locked Divider (ILFD)</th>
+                <th>Miller (Regenerative) Divider</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>電路核心</strong></td>
+                <td>高 $Q$ 值 <strong>LC-VCO</strong>（在 $2\omega_0$ 附近注入訊號強迫鎖相除二）</td>
+                <td><strong>Mixer + LPF</strong>（低通濾波器，Low-Pass Filter）閉迴路（輸入頻率 $f_{\text{in}}$ 與回授的 $f_{\text{in}}/2$ 混頻，濾掉 $3f_{\text{in}}/2$ 保留 $f_{\text{in}}/2$）</td>
+              </tr>
+              <tr>
+                <td><strong>最高操作頻率</strong></td>
+                <td><strong>較高</strong>：結構簡單、寄生電容小、電感可諧振抵消寄生電容</td>
+                <td><strong>較低</strong>：Mixer（如 Gilbert Cell）堆疊多層、回授路徑長、寄生電容與迴路延遲較大</td>
+              </tr>
+              <tr>
+                <td><strong>鎖定範圍 (Locking Range)</strong></td>
+                <td><strong>較窄</strong>：受限於高 $Q$ LC Tank 的窄頻選擇性（單側鎖定頻寬 $\Delta\omega \propto \frac{\omega_0}{2Q}\frac{I_{\text{inj}}}{I_{\text{osc}}}$，其中 $I_{\text{inj}}$ 為注入電流振幅、$I_{\text{osc}}$ 為振盪核電流振幅）</td>
+                <td><strong>較寬</strong>：無高 $Q$ 諧振槽限制，只要迴路增益 $\ge 1$ 且滿足相位條件即可鎖定</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 2009 Q8 -->
+      <article class="exam-q" id="y09-q8">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2009 Q8｜超再生接收機（Super-Regenerative Receiver）的主要缺點</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <a class="tag" href="ch01_transceiver.html">Ch.1 收發機</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>What is the major disadvantage of the super-regenerative receiver?
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案：</strong><br>
+          <strong>Poor selectivity（選擇性差）</strong>——無法有效濾除鄰近頻道的干擾訊號（易受鄰頻干擾阻斷）。
+        </div>
+        <h4>原理與補充說明</h4>
+        <ul>
+          <li>超再生接收機透過一個低頻淬熄訊號（Quench Signal）週期性地切換 LC 槽的主動負電導 $G_-$，讓振盪器反覆「起振→飽和→熄滅」，利用指數起振時間對微弱 RF 輸入訊號產生極高增益且極低功耗。</li>
+          <li><strong>為何選擇性差？</strong>由於負電導 $G_-$ 隨淬熄波形動態變化，等效淨電導 $G_{\text{net}} = G_+ - |G_-|$（$G_+$ 為 LC 槽等效並聯損耗正電導）並非維持在極小的單一高 $Q$ 值，加上週期性淬熄相當於在時域乘上視窗函數，會在頻域展寬接收通帶，導致<strong>鄰頻選擇性（Selectivity）不佳</strong>。</li>
+          <li><strong>改善方向（加分觀點）</strong>：可利用校準電路（Calibration）將負電導 $|G_-|$ 精準控制在略小於正損耗電導 $G_+$ 附近以提升有效 $Q$ 值；此外超再生架構也常伴隨本地振盪器（<strong>LO</strong>, Local Oscillator）訊號透過天線輻射漏出（LO Re-radiation）的問題，通常需在前端加一級高隔離度 LNA。</li>
+        </ul>
+      </article>
+
+      <!-- ==================== PART II: 2016 MAKEUP EXAM ==================== -->
+      <div class="section-divider" id="exam2016">
+        <h2>Part II · 2016 年 RFIC 補考（RFIC Design Makeup Exam）</h2>
+        <p>日期：June 23, 2016｜共 12 題，滿分 100%｜參考檔案：<code>RFIC_2016.pdf</code></p>
+      </div>
+
+      <!-- 2016 Q1 -->
+      <article class="exam-q" id="y16-q1">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q1｜PCB 中 2 GHz 電磁波的本質阻抗、相速與波長</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <span class="tag freq">2009 Q1 變形題</span>
+            <a class="tag" href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Compute the intrinsic impedance, phase velocity, and wavelength of an EM wave in a printed circuit board whose relative dielectric constant is 4.6. Assume the frequency is <strong>2 GHz</strong>. ($\mu_0 = 4\pi \times 10^{-7}\text{ H/m}$, $\varepsilon_0 = 8.85 \times 10^{-12}\text{ F/m}$).
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（假設 $\mu_r = 1$）：</strong><br>
+          $\eta \approx \mathbf{175.7\,\Omega}$（與頻率無關）；$v_p \approx \mathbf{1.40 \times 10^8\text{ m/s}}$（無色散下與頻率無關）；$\lambda = \frac{v_p}{2\text{ GHz}} \approx \mathbf{0.0699\text{ m}} \approx \mathbf{7.0\text{ cm}}$。
+        </div>
+        <p><strong>解說</strong>：本題與 <a href="#y09-q1">2009 Q1</a> 幾乎完全相同，僅頻率由 1 GHz 變為 2 GHz。由於無損非色散介質的 $\eta$ 與 $v_p$ 皆不隨頻率改變，只有波長 $\lambda = v_p / f$ 減半為 $0.0699\text{ m}$（約 $7\text{ cm}$）。</p>
+      </article>
+
+      <!-- 2016 Q2 -->
+      <article class="exam-q" id="y16-q2">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q2｜無損傳輸線之反射係數、輸入阻抗與 VSWR</h3>
+          <div class="tag-row">
+            <span class="tag score">15% (5%+5%+5%)</span>
+            <span class="tag freq">2009 Q2 延伸題</span>
+            <a class="tag" href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>The following terminated lossless transmission line has the intrinsic impedance $Z_0$. Please find the reflection coefficients at $z = 0$ and $z = L$. (5%) What is the impedance $Z_{\text{in}}$ at $z = L$? (5%) What is VSWR at $z = L$? (5%)<br>
+          （註：題圖中負載 $Z_L$ 位於 $z=0$，$+z$ 軸朝右，而左方輸入端標示為 <code>z = L</code>。）
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（依物理圖示，輸入端位於距負載左側距離 $L$，即座標 $z = -L$）：</strong>
+          $$\Gamma(0) = \Gamma_0 = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad \Gamma_{\text{in}} = \Gamma_0 e^{-j2\beta L}$$
+          $$Z_{\text{in}} = Z_0 \frac{Z_L + j Z_0 \tan(\beta L)}{Z_0 + j Z_L \tan(\beta L)}, \qquad \text{VSWR} = \frac{1 + |\Gamma_{\text{in}}|}{1 - |\Gamma_{\text{in}}|} = \frac{1 + |\Gamma_0|}{1 - |\Gamma_0|}$$
+        </div>
+        <div class="callout pitfall">
+          <div class="callout-title">試卷標示勘誤與 VSWR 關鍵性質</div>
+          <ul>
+            <li><strong>題圖座標勘誤</strong>：原圖將負載 $Z_L$ 放於 $0$、$+z$ 箭頭朝右，卻把左側輸入端標成 <code>z = L</code>（顯然漏印負號，原意同 2009 Q2 為距離負載 $L$ 的位置 $z=-L$）。考場遇此情況，建議寫出「依圖示輸入端位於負載左側距離 $L$（即 $z=-L$），故 $\Gamma_{\text{in}} = \Gamma_0 e^{-j2\beta L}$」，既物理正確又防閱卷爭議。</li>
+            <li><strong>無損線 VSWR 恆定性</strong>：因為無損傳輸線僅改變反射係數的相位（$|\Gamma_0 e^{-j2\beta L}| = |\Gamma_0|$），所以<strong>整條無損傳輸線上任何位置的 VSWR 都完全相同</strong>，皆為 $\frac{1 + |\Gamma_0|}{1 - |\Gamma_0|}$。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 2016 Q3 -->
+      <article class="exam-q" id="y16-q3">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q3｜Smith Chart 高通 L 型阻抗匹配設計</h3>
+          <div class="tag-row">
+            <span class="tag score">10% (5%+5%)</span>
+            <a class="tag" href="ch04_matching.html">Ch.4 阻抗匹配</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Assuming $Z_0 = 75\,\Omega$, 中心設計頻率 $f_0 = 1\text{ GHz}$. Using the Smith Chart to design a <strong>high-pass L-type matching network</strong> that matches 訊號源阻抗 $Z_S = (75 + j37.5)\,\Omega$ and $Z_L = (37.5 - j75)\,\Omega$.<br>
+          (a) Show the matching contour on the attached smith chart. (5%)<br>
+          (b) Draw the circuit schematic diagram and find the values of capacitor and inductor. (5%)
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（唯一高通 L 型解）：</strong><br>
+          負載側<strong>並聯電感 $L_{\text{sh}} \approx 9.25\text{ nH}$</strong> ＋ 訊號源側<strong>串聯電容 $C_{\text{ser}} \approx 1.23\text{ pF}$</strong>。
+        </div>
+        <h4>詳細設計步驟（由負載 $Z_L$ 轉換至目標 $Z_S^*$）</h4>
+        <ol>
+          <li><strong>正規化（$Z_0 = 75\,\Omega$）</strong>（以下小寫 $z = r+jx$ 表示正規化阻抗、$r$ 為正規化電阻、$x$ 為正規化電抗；小寫 $y = 1/z = g+jb$ 表示正規化導納、$g$ 為正規化電導、$b$ 為正規化電納）：
+            <ul>
+              <li>起點（負載）：$z_L = \dfrac{37.5 - j75}{75} = \mathbf{0.5 - j1.0}$，對應正規化導納 $y_L = \dfrac{1}{0.5 - j1.0} = \mathbf{0.4 + j0.8}$。</li>
+              <li>終點（共軛匹配目標 $Z_S^*$）：$z_S = 1 + j0.5 \Rightarrow z_S^* = \mathbf{1.0 - j0.5}$，對應正規化導納 $y_S^* = \mathbf{0.8 + j0.4}$。</li>
+            </ul>
+          </li>
+          <li><strong>分析所有 4 組 L 型交點並篩選「高通（High-Pass）」</strong>：
+            高通 L 型網路必須由「<strong>串聯電容 $C_{\text{ser}}$ + 並聯電感 $L_{\text{sh}}$</strong>」組成（DC 時串聯開路、並聯短路）。檢查兩種順序：
+            <ul>
+              <li><em>若先串聯再並聯</em>：沿 $r=0.5$ 與 $g=0.8$ 相交得中間節點正規化電抗 $x_{\text{mid}} = \pm 0.612$，皆需電抗變化量 $\Delta x &gt; 0$（<strong>串聯電感</strong>），故無法構成高通（只能形成低通或雙電感）。</li>
+              <li><em>若先並聯再串聯</em>：沿負載的等電導圓 $g = 0.4$ 移動，與目標的等電阻圓 $r = 1.0$ 相交（$b_{\text{mid}}$ 為中間節點正規化電納）：
+                $$r = \frac{g}{g^2 + b_{\text{mid}}^2} = 1.0 \implies \frac{0.4}{0.16 + b_{\text{mid}}^2} = 1.0 \implies b_{\text{mid}} = \pm\sqrt{0.24} \approx \pm 0.490$$
+                取下半部交點 $b_{\text{mid}} = -0.490$（即 $y_{\text{mid}} = 0.4 - j0.490$，對應阻抗 $z_{\text{mid}} = \mathbf{1.0 + j1.225}$），此時：
+              </li>
+            </ul>
+          </li>
+          <li><strong>Step 1（負載側並聯電感 $L_{\text{sh}}$）</strong>：沿 $g = 0.4$ 圓逆時針移動，從 $b_L = +0.8$ 到 $b_{\text{mid}} = -0.490$（$\Delta b$ 為正規化電納變化量）：
+            $$\Delta b = -0.490 - 0.8 = -1.290 < 0 \quad (\text{並聯電感})$$
+            $$L_{\text{sh}} = \frac{-Z_0}{\omega_0 \Delta b} = \frac{75}{2\pi (10^9)(1.290)} \approx \mathbf{9.25\text{ nH}}$$
+          </li>
+          <li><strong>Step 2（訊號源側串聯電容 $C_{\text{ser}}$）</strong>：由 $z_{\text{mid}} = 1.0 + j1.225$ 沿 $r = 1.0$ 圓逆時針移動至 $z_S^* = 1.0 - j0.5$：
+            $$\Delta x = -0.5 - 1.225 = -1.725 < 0 \quad (\text{串聯電容})$$
+            $$C_{\text{ser}} = \frac{-1}{\omega_0 Z_0 \Delta x} = \frac{1}{2\pi (10^9)(75)(1.725)} \approx \mathbf{1.23\text{ pF}}$$
+          </li>
+        </ol>
+
+        <div class="figure-box">
+          <svg viewBox="0 0 740 360" width="720" height="350" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="12">
+            <!-- Left: Accurate Smith Chart Plot (center=180,180, R=140) -->
+            <circle cx="180" cy="180" r="140" fill="#ffffff" stroke="#0f3557" stroke-width="2"/>
+            <line x1="40" y1="180" x2="320" y2="180" stroke="#94a3b8" stroke-width="1"/>
+            <!-- Const r=0.5, r=1.0, r=2.0 -->
+            <circle cx="226.7" cy="180" r="93.3" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="250.0" cy="180" r="70.0" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <circle cx="273.3" cy="180" r="46.7" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+            <!-- Const g=0.4 -->
+            <circle cx="140.0" cy="180" r="100.0" fill="none" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <!-- Labels for circles -->
+            <text x="86" y="102" font-size="11" fill="#0d9488" font-weight="600">g = 0.4 圓</text>
+            <text x="266" y="122" font-size="11" fill="#0284c7" font-weight="600">r = 1.0 圓</text>
+            <!-- Trajectory 1: zL (190.8, 266.2) -> z_mid (218.2, 117.6) along g=0.4 (cx=140,cy=180,r=100), CCW on SVG (sweep=0) -->
+            <path d="M 190.8 266.2 A 100 100 0 0 0 218.2 117.6" fill="none" stroke="#0d9488" stroke-width="3.2"/>
+            <!-- Trajectory 2: z_mid (218.2, 117.6) -> zS* (188.2, 212.9) along r=1.0 (cx=250,cy=180,r=70), CCW on SVG (sweep=0) -->
+            <path d="M 218.2 117.6 A 70 70 0 0 0 188.2 212.9" fill="none" stroke="#e11d48" stroke-width="3.2"/>
+            <!-- Key Points -->
+            <circle cx="190.8" cy="266.2" r="5" fill="#0f3557"/>
+            <text x="198" y="276" font-weight="700" fill="#0f3557">z_L = 0.5 - j1.0</text>
+            <circle cx="218.2" cy="117.6" r="5" fill="#d97706"/>
+            <text x="218" y="106" text-anchor="middle" font-weight="700" fill="#b45309">z_mid = 1 + j1.225</text>
+            <circle cx="188.2" cy="212.9" r="5.5" fill="#e11d48"/>
+            <text x="106" y="226" font-weight="700" fill="#be123c">z_S* = 1 - j0.5</text>
+            <!-- Center dot -->
+            <circle cx="180" cy="180" r="2.5" fill="#64748b"/>
+            <text x="180" y="344" text-anchor="middle" font-weight="700" fill="#0f3557">(a) Smith Chart 精確軌跡（Z₀ = 75 Ω）</text>
+            <!-- Step labels -->
+            <text x="242" y="205" font-size="11" font-weight="700" fill="#0d9488">① 並聯 L</text>
+            <text x="148" y="156" font-size="11" font-weight="700" fill="#e11d48">② 串聯 C</text>
+
+            <!-- Right: Schematic Diagram -->
+            <rect x="370" y="36" width="356" height="284" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="548" y="64" text-anchor="middle" font-weight="700" font-size="13.5" fill="#0f3557">(b) 高通 L 型匹配電路圖（1 GHz）</text>
+            <!-- Source -->
+            <circle cx="412" cy="192" r="16" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+            <text x="412" y="196" text-anchor="middle" font-size="11">V_S</text>
+            <line x1="412" y1="176" x2="412" y2="128" stroke="#1e293b" stroke-width="1.8"/>
+            <line x1="412" y1="208" x2="412" y2="256" stroke="#1e293b" stroke-width="1.8"/>
+            <!-- Z_S block -->
+            <rect x="430" y="114" width="54" height="28" rx="4" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.6"/>
+            <text x="457" y="132" text-anchor="middle" font-weight="700" font-size="11">Z_S</text>
+            <text x="457" y="106" text-anchor="middle" font-size="10.5" fill="#52637a">75+j37.5 Ω</text>
+            <line x1="412" y1="128" x2="430" y2="128" stroke="#1e293b" stroke-width="1.8"/>
+            <line x1="484" y1="128" x2="522" y2="128" stroke="#1e293b" stroke-width="1.8"/>
+            <!-- Series Capacitor C_ser -->
+            <line x1="522" y1="112" x2="522" y2="144" stroke="#e11d48" stroke-width="2.6"/>
+            <line x1="534" y1="112" x2="534" y2="144" stroke="#e11d48" stroke-width="2.6"/>
+            <text x="528" y="102" text-anchor="middle" font-weight="700" fill="#be123c">C = 1.23 pF</text>
+            <line x1="534" y1="128" x2="650" y2="128" stroke="#1e293b" stroke-width="1.8"/>
+            <!-- Shunt Inductor L_sh -->
+            <circle cx="592" cy="128" r="3.5" fill="#1e293b"/>
+            <line x1="592" y1="128" x2="592" y2="156" stroke="#1e293b" stroke-width="1.8"/>
+            <rect x="578" y="156" width="28" height="62" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="592" y="185" text-anchor="middle" font-weight="700" font-size="11" fill="#0f766e">L</text>
+            <text x="592" y="202" text-anchor="middle" font-size="10" fill="#0f766e">9.25nH</text>
+            <line x1="592" y1="218" x2="592" y2="256" stroke="#1e293b" stroke-width="1.8"/>
+            <circle cx="592" cy="256" r="3.5" fill="#1e293b"/>
+            <!-- Load Z_L -->
+            <line x1="650" y1="128" x2="674" y2="128" stroke="#1e293b" stroke-width="1.8"/>
+            <line x1="674" y1="128" x2="674" y2="162" stroke="#1e293b" stroke-width="1.8"/>
+            <rect x="648" y="162" width="52" height="54" rx="4" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.6"/>
+            <text x="674" y="186" text-anchor="middle" font-weight="700" font-size="11">Z_L</text>
+            <text x="674" y="203" text-anchor="middle" font-size="9.5" fill="#52637a">37.5-j75Ω</text>
+            <line x1="674" y1="216" x2="674" y2="256" stroke="#1e293b" stroke-width="1.8"/>
+            <!-- Ground rail -->
+            <line x1="412" y1="256" x2="674" y2="256" stroke="#1e293b" stroke-width="1.8"/>
+            <!-- Zin arrow -->
+            <text x="502" y="295" text-anchor="middle" font-size="11.5" fill="#0f3557">驗算：Z_in = 75.0 - j37.5 Ω = Z_S* ✓</text>
+          </svg>
+          <div class="figure-caption">圖 2016-Q3：精確計算繪製之 Smith Chart 匹配路徑與對應高通 L 型電路。</div>
+        </div>
+      </article>
+
+      <!-- 2016 Q4 -->
+      <article class="exam-q" id="y16-q4">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q4｜2.4 GHz OFDM 接收機靈敏度與雜訊係數（NF）計算</h3>
+          <div class="tag-row">
+            <span class="tag score">15%</span>
+            <a class="tag" href="ch01_transceiver.html">Ch.1 收發機</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>For a 2.4 GHz ISM band receiver, the OFDM modulation bandwidth is 10 MHz, the required SNR to achieve the BER of $10^{-4}$ is about 8.5 dB. What is the minimum required receiver noise figure to obtain the sensitivity of -85 dB?
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案：</strong>$\text{NF} = \mathbf{10.5\text{ dB}}$（即接收機雜訊係數須滿足 $\text{NF} \le 10.5\text{ dB}$）。
+        </div>
+        <h4>詳細解題步驟</h4>
+        <ol>
+          <li>室溫（絕對溫度 $T = 290\text{ K}$）下單位頻寬熱雜訊底層為 $k T = -174\text{ dBm/Hz}$（$k \approx 1.38 \times 10^{-23}\text{ J/K}$ 為波茲曼常數，Boltzmann Constant）。<em>（註：題目中 <strong>ISM</strong> 為免執照工業科學醫療頻段、<strong>OFDM</strong> 為正交分頻多工、<strong>BER</strong> 為位元錯誤率 [Bit Error Rate]。）</em></li>
+          <li>代入接收機最小靈敏度功率 $P_{\text{sens}}$ 公式（題目中之「$-85\text{ dB}$」在 RF 系統規格實指「$-85\text{ dBm}$」）：
+            $$P_{\text{sens}} = -174\text{ dBm/Hz} + 10\log_{10}(\text{BW}) + \text{NF} + \text{SNR}_{\min}$$
+          </li>
+          <li>將 $\text{BW} = 10\text{ MHz} = 10^7\text{ Hz}$（$10\log_{10}(10^7) = 70\text{ dB}$）、$\text{SNR}_{\min} = 8.5\text{ dB}$ 與 $P_{\text{sens}} = -85\text{ dBm}$ 代入：
+            $$-85 = -174 + 70 + \text{NF} + 8.5 = -95.5 + \text{NF}$$
+            $$\implies \text{NF} = -85 - (-95.5) = \mathbf{10.5\text{ dB}}$$
+          </li>
+        </ol>
+        <div class="callout">
+          <div class="callout-title">考點重點</div>
+          <p>此公式堪稱 RFIC 系統規格第一必背公式！注意題目問「minimum required NF」英文口語意指「為達到靈敏度所需滿足的最低門檻（即雜訊係數上限 $\text{NF}_{\max} = 10.5\text{ dB}$，越低越好）」，且載波頻率 2.4 GHz 為干擾資訊不影響熱雜訊底層計算。</p>
+        </div>
+      </article>
+
+      <!-- 2016 Q5 -->
+      <article class="exam-q" id="y16-q5">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q5｜RF 放大器 IIP3 的量測方法、公式與曲線圖</h3>
+          <div class="tag-row">
+            <span class="tag score">10%</span>
+            <a class="tag" href="ch06_rf_amplifier.html">Ch.6 RF 放大器</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Please show clearly how to measure the IIP3 of an RF amplifier. Need to have description and graph.
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案核心：</strong><br>
+          採用<strong>雙音測試（Two-Tone Test）</strong>：將兩個頻率相近（$f_1, f_2$）、單音輸入功率相等（$P_{\text{in}}$）且處於線性區的小訊號經功率合成器送入待測放大器（<strong>DUT</strong>, Device Under Test），以頻譜分析儀量測單音基頻輸出功率 $P_{\text{out}}$（位於 $f_1, f_2$）與三階互調失真輸出功率 $P_{\text{IM3}}$（位於 $2f_1-f_2, 2f_2-f_1$），由斜率 1 與斜率 3 直線外推交點即得輸入／輸出三階截點 $(\text{IIP3}, \text{OIP3})$，單點公式為（$\Delta P = P_{\text{out}} - P_{\text{IM3}}$ 為基頻與三階互調功率差）：
+          $$\text{IIP3 (dBm)} = P_{\text{in}} + \frac{P_{\text{out}} - P_{\text{IM3}}}{2} = P_{\text{in}} + \frac{\Delta P}{2}$$
+        </div>
+        <h4>量測步驟（完整作答要點）</h4>
+        <ol>
+          <li><strong>量測架構</strong>：兩台高純度訊號產生器（分別設定 $f_1$ 與 $f_2$，雙音間距 $\Delta f = |f_2 - f_1|$ 落在通帶內）→ 各自接隔離器／衰減器（防止兩源互相注入產生假 IM3）→ Power Combiner 合成 → 送入待測放大器（DUT）→ 輸出接頻譜分析儀（Spectrum Analyzer）。</li>
+          <li><strong>確認線性區斜率</strong>：調整輸入功率 $P_{\text{in}}$ 遠低於 1 dB 增益壓縮點 $P_{1\text{dB}}$（通常至少低 $10\sim 15\text{ dB}$），掃描數個 $P_{\text{in}}$ 點，確認基頻輸出斜率為 <strong>$1\text{ dB/dB}$</strong>、IM3 輸出斜率為 <strong>$3\text{ dB/dB}$</strong>（避免進入壓縮區或低於儀器雜訊底層）。</li>
+          <li><strong>外推交點計算</strong>：將基頻線（斜率 1）與 IM3 線（斜率 3）向右上方線性外推，兩線交點對應的橫軸輸入功率即為 <strong>IIP3</strong>，縱軸輸出功率即為 <strong>OIP3</strong>（且 $\text{OIP3} = \text{IIP3} + G_{\text{dB}}$，$G_{\text{dB}}$ 為放大器分貝功率增益）。由幾何關係 $\Delta P = (3-1)(\text{IIP3} - P_{\text{in}})$ 立刻得 $\text{IIP3} = P_{\text{in}} + \Delta P/2$。</li>
+        </ol>
+
+        <div class="figure-box">
+          <svg viewBox="0 0 720 260" width="700" height="252" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="11.5">
+            <!-- Left: Two-tone setup -->
+            <rect x="8" y="10" width="336" height="240" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="176" y="30" text-anchor="middle" font-weight="700" font-size="13" fill="#0f3557">(a) 雙音測試量測架構 (Two-Tone Setup)</text>
+            <rect x="20" y="56" width="66" height="32" rx="4" fill="#fff" stroke="#0f3557"/>
+            <text x="53" y="76" text-anchor="middle" font-size="10.5">SG1 (f₁)</text>
+            <rect x="20" y="114" width="66" height="32" rx="4" fill="#fff" stroke="#0f3557"/>
+            <text x="53" y="134" text-anchor="middle" font-size="10.5">SG2 (f₂)</text>
+            <line x1="86" y1="72" x2="112" y2="96" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="86" y1="130" x2="112" y2="106" stroke="#1e293b" stroke-width="1.5"/>
+            <rect x="112" y="84" width="54" height="34" rx="4" fill="#eaf1f8" stroke="#0f3557"/>
+            <text x="139" y="105" text-anchor="middle" font-size="10">Combiner</text>
+            <line x1="166" y1="101" x2="188" y2="101" stroke="#1e293b" stroke-width="1.5"/>
+            <!-- Amp triangle -->
+            <polygon points="188,80 188,122 232,101" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="203" y="105" text-anchor="middle" font-weight="700" font-size="10" fill="#0f766e">DUT</text>
+            <line x1="232" y1="101" x2="256" y2="101" stroke="#1e293b" stroke-width="1.5"/>
+            <rect x="256" y="80" width="74" height="42" rx="4" fill="#fff" stroke="#0f3557"/>
+            <text x="293" y="99" text-anchor="middle" font-size="10">Spectrum</text>
+            <text x="293" y="113" text-anchor="middle" font-size="10">Analyzer</text>
+            <!-- Mini output spectrum -->
+            <line x1="44" y1="226" x2="310" y2="226" stroke="#475569" stroke-width="1.4"/>
+            <line x1="115" y1="226" x2="115" y2="200" stroke="#e11d48" stroke-width="2.5"/>
+            <line x1="155" y1="226" x2="155" y2="162" stroke="#0284c7" stroke-width="2.8"/>
+            <line x1="195" y1="226" x2="195" y2="162" stroke="#0284c7" stroke-width="2.8"/>
+            <line x1="235" y1="226" x2="235" y2="200" stroke="#e11d48" stroke-width="2.5"/>
+            <text x="115" y="240" text-anchor="middle" font-size="9.5" fill="#be123c">2f₁-f₂</text>
+            <text x="155" y="240" text-anchor="middle" font-size="9.5" fill="#0369a1">f₁</text>
+            <text x="195" y="240" text-anchor="middle" font-size="9.5" fill="#0369a1">f₂</text>
+            <text x="235" y="240" text-anchor="middle" font-size="9.5" fill="#be123c">2f₂-f₁</text>
+            <path d="M 244 162 L 244 200" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="2,2"/>
+            <text x="268" y="185" font-size="10.5" font-weight="700" fill="#0f766e">ΔP (dB)</text>
+
+            <!-- Right: Pout vs Pin graph -->
+            <rect x="358" y="10" width="354" height="240" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="535" y="30" text-anchor="middle" font-weight="700" font-size="13" fill="#0f3557">(b) P_out vs P_in 外推交點圖</text>
+            <!-- Axes -->
+            <line x1="402" y1="216" x2="692" y2="216" stroke="#1e293b" stroke-width="1.6"/>
+            <line x1="402" y1="216" x2="402" y2="46" stroke="#1e293b" stroke-width="1.6"/>
+            <text x="688" y="234" text-anchor="end" font-size="11">P_in (dBm)</text>
+            <text x="396" y="54" text-anchor="end" font-size="11">P_out</text>
+            <!-- Fundamental line (slope 1): (420,165) -> (620,65) -->
+            <line x1="420" y1="165" x2="545" y2="102.5" stroke="#0284c7" stroke-width="2.4"/>
+            <line x1="545" y1="102.5" x2="620" y2="65" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="5,4"/>
+            <!-- Compression curve -->
+            <path d="M 545 102.5 Q 585 92 630 92" fill="none" stroke="#0284c7" stroke-width="2"/>
+            <text x="456" y="128" font-size="10.5" font-weight="700" fill="#0369a1">基頻 (Slope = 1)</text>
+            <!-- IM3 line (slope 3): (485,208) -> (590,65) wait intersection at (590,80)! Let's make exact intersection at (590,80) -->
+            <!-- Slope 1 thru (590,80): at x=430, y=80 + 0.5*(590-430)=160. Slope 3 thru (590,80): at x=505, y=80 + 1.5*(590-505)=207.5 -->
+            <line x1="505" y1="207.5" x2="562" y2="122" stroke="#e11d48" stroke-width="2.4"/>
+            <line x1="562" y1="122" x2="590" y2="80" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5,4"/>
+            <text x="530" y="198" font-size="10.5" font-weight="700" fill="#be123c">IM3 (Slope = 3)</text>
+            <!-- Intersection IP3 at (590, 80) -->
+            <circle cx="590" cy="80" r="4.5" fill="#0f766e"/>
+            <text x="602" y="76" font-weight="700" fill="#0f766e">IP3</text>
+            <line x1="590" y1="80" x2="590" y2="216" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3,3"/>
+            <line x1="402" y1="80" x2="590" y2="80" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3,3"/>
+            <text x="590" y="232" text-anchor="middle" font-weight="700" fill="#0f766e">IIP3</text>
+            <text x="396" y="84" text-anchor="end" font-weight="700" fill="#0f766e">OIP3</text>
+            <!-- Measurement point at x=530: Fund y=110, IM3 y=170 -->
+            <line x1="530" y1="110" x2="530" y2="170" stroke="#d97706" stroke-width="1.8"/>
+            <text x="518" y="146" text-anchor="end" font-weight="700" fill="#b45309">ΔP</text>
+          </svg>
+          <div class="figure-caption">圖 2016-Q5：雙音測試架構與 IIP3 / OIP3 斜率外推圖。</div>
+        </div>
+      </article>
+
+      <!-- 2016 Q6-Q10 -->
+      <article class="exam-q" id="y16-q6-10">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q6–Q10｜射頻量測選擇題（高頻接頭、進階 VNA 與差動 CMRR）</h3>
+          <div class="tag-row">
+            <span class="tag score">10% (2% × 5)</span>
+            <a class="tag" href="ch03_smith_chart_sparam.html">Ch.3 S 參數與量測</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題（部分題目為複選）：</strong><br>
+          <strong>Q6.</strong> Which type of connector is usually used for a 26 GHz signal analyzer? (a) 1.85 mm (b) SMA (c) 3.5 mm (d) 2.4 mm<br>
+          <strong>Q7.</strong> Choose <strong>all types</strong> of connectors that <strong>cannot</strong> match the 2.92 mm connector. (a) SMA (b) 3.5 mm (c) 2.4 mm (d) 1.85 mm (e) 1.0 mm<br>
+          <strong>Q8.</strong> Choose <strong>all the results</strong> that can be measured with an advanced network analyzer. (a) S-parameters (b) noise figure (c) EVM (d) group delay (e) IMD3<br>
+          <strong>Q9.</strong> Which connector has the highest application frequency? (a) 7 mm (b) BNC (c) N-type (d) 3.5 mm (e) SMA<br>
+          <strong>Q10.</strong> A 4-port network analyzer can measure the CMRR of a differential amplifier. The amplifier CMRR can be calculated by (a) $S_{cd21}/S_{dc21}$ (b) $S_{dd21}/S_{cc21}$ (c) $S_{dd12}/S_{cc12}$ (d) $S_{dc21}/S_{cd21}$ (e) $S_{dc12}/S_{cd12}$
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案：</strong><br>
+          <strong>Q6：</strong>(c) 3.5 mm　｜　<strong>Q7：</strong>(c) 2.4 mm、(d) 1.85 mm、(e) 1.0 mm　｜　<strong>Q8：</strong>(a) S-parameters、(b) noise figure、(d) group delay、(e) IMD3　｜　<strong>Q9：</strong>(d) 3.5 mm　｜　<strong>Q10：</strong>(b) $S_{dd21}/S_{cc21}$
+        </div>
+        <h4>逐題解說與考點速查表</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>同軸接頭類型</th>
+                <th>典型最高操作頻率</th>
+                <th>機械相容（可對接）族群</th>
+                <th>常見儀器應用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>BNC</strong></td><td>~4 GHz</td><td>僅 BNC</td><td>示波器、低頻訊號</td></tr>
+              <tr><td><strong>N-type</strong></td><td>11–18 GHz</td><td>僅 N-type</td><td>大功率、低頻 VNA/SA</td></tr>
+              <tr><td><strong>7 mm (APC-7)</strong></td><td>18 GHz</td><td>無性別（Sexless）</td><td>精密標準件</td></tr>
+              <tr><td><strong>SMA</strong></td><td>18 GHz（精密可至 26.5 GHz）</td><td rowspan="3"><strong>家族 A 互相相容：</strong><br>SMA ↔ 3.5 mm ↔ 2.92 mm</td><td>一般電路板測試</td></tr>
+              <tr><td><strong>3.5 mm</strong></td><td><strong>26.5 GHz（可至 34 GHz）</strong></td><td><strong>26.5 GHz 訊號分析儀（Q6、Q9）</strong></td></tr>
+              <tr><td><strong>2.92 mm (K)</strong></td><td>40 GHz</td><td>40 GHz 儀器（<strong>Q7</strong>）</td></tr>
+              <tr><td><strong>2.4 mm</strong></td><td>50 GHz</td><td rowspan="2"><strong>家族 B 互相相容：</strong><br>2.4 mm ↔ 1.85 mm</td><td>50 GHz 毫米波儀器</td></tr>
+              <tr><td><strong>1.85 mm (V)</strong></td><td>67 GHz</td><td>67 GHz 儀器</td></tr>
+              <tr><td><strong>1.0 mm (W)</strong></td><td>110 GHz</td><td>僅 1.0 mm</td><td>W-band 毫米波</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Q8 解析</strong>：高階向量網路分析儀（如 Keysight PNA-X）除基本的 <strong>(a) S-parameters</strong> 與由傳輸相位 $\phi$ 對角頻率微分取得的 <strong>(d) group delay</strong>（群延遲 $\tau_g = -d\phi/d\omega$）外，還內建冷源雜訊量測 <strong>(b) noise figure</strong> 與雙內建訊號源量測三階互調失真 <strong>(e) IMD3</strong>；而 <strong>(c) EVM（Error Vector Magnitude，誤差向量幅度）</strong>屬於數位調變解調分析，傳統上由向量訊號分析儀（<strong>VSA</strong>, Vector Signal Analyzer）量測。</li>
+          <li><strong>Q10 解析</strong>：四埠 VNA 量測差動放大器時會轉為混合模態 S 參數（Mixed-mode S-parameters），下標格式為 $S_{\text{(輸出模態)(輸入模態)(輸出埠)(輸入埠)}}$（$d$ 代表差動模態 Differential、$c$ 代表共模態 Common）。正向差動對差動增益為 $S_{dd21}$，正向共模對共模增益為 $S_{cc21}$，故本題選項中 <strong>(b) $S_{dd21}/S_{cc21}$</strong> 即代表差動增益與共模增益之比（CMRR）。<em>（補充：部分進階文獻亦將共模轉差動之模態轉換抑制定義為 $S_{dd21}/S_{dc21}$，但本題無此選項，選 (b) 毫無疑問；選項 (c) 下標 12 為反向隔離而非正向增益。）</em></li>
+        </ul>
+      </article>
+
+      <!-- 2016 Q11 -->
+      <article class="exam-q" id="y16-q11">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q11｜由訊號流程圖推導輸入反射係數 $\Gamma_{\text{in}}$</h3>
+          <div class="tag-row">
+            <span class="tag score">15%</span>
+            <a class="tag" href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Referring to the following signal flow diagram, derive $\Gamma_{\text{in}}$ in terms of S-parameters and $\Gamma_L$.
+        </div>
+        <div class="figure-box">
+          <svg viewBox="0 0 540 140" width="520" height="135" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="12">
+            <!-- Nodes -->
+            <circle cx="55" cy="38" r="4" fill="#fff" stroke="#0f3557" stroke-width="2"/>
+            <text x="55" y="25" text-anchor="middle">b_S</text>
+            <circle cx="130" cy="38" r="4" fill="#fff" stroke="#0f3557" stroke-width="2"/>
+            <text x="130" y="25" text-anchor="middle">b₁'</text>
+            <circle cx="190" cy="38" r="4" fill="#0f3557"/>
+            <text x="190" y="25" text-anchor="middle" font-weight="700">a₁</text>
+            <circle cx="350" cy="38" r="4" fill="#0f3557"/>
+            <text x="350" y="25" text-anchor="middle" font-weight="700">b₂</text>
+            <circle cx="410" cy="38" r="4" fill="#fff" stroke="#0f3557" stroke-width="2"/>
+            <text x="410" y="25" text-anchor="middle">a₂'</text>
+
+            <circle cx="130" cy="108" r="4" fill="#fff" stroke="#0f3557" stroke-width="2"/>
+            <text x="130" y="128" text-anchor="middle">a₁'</text>
+            <circle cx="190" cy="108" r="4" fill="#0f3557"/>
+            <text x="190" y="128" text-anchor="middle" font-weight="700">b₁</text>
+            <circle cx="350" cy="108" r="4" fill="#0f3557"/>
+            <text x="350" y="128" text-anchor="middle" font-weight="700">a₂</text>
+            <circle cx="410" cy="108" r="4" fill="#fff" stroke="#0f3557" stroke-width="2"/>
+            <text x="410" y="128" text-anchor="middle">b₂'</text>
+
+            <!-- Arrows -->
+            <line x1="60" y1="38" x2="124" y2="38" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="135" y1="38" x2="184" y2="38" stroke="#64748b" stroke-width="1.6"/>
+            <text x="160" y="32" text-anchor="middle" font-size="11">1</text>
+            <!-- S21 -->
+            <line x1="195" y1="38" x2="344" y2="38" stroke="#0284c7" stroke-width="2.2"/>
+            <polygon points="344,38 336,34 336,42" fill="#0284c7"/>
+            <text x="270" y="30" text-anchor="middle" font-weight="700" fill="#0369a1">S₂₁</text>
+            <!-- b2 -> a2' -->
+            <line x1="355" y1="38" x2="404" y2="38" stroke="#0284c7" stroke-width="2.2"/>
+            <text x="380" y="32" text-anchor="middle" font-size="11">1</text>
+            <!-- Gamma_L -->
+            <line x1="410" y1="43" x2="410" y2="102" stroke="#d97706" stroke-width="2.2"/>
+            <polygon points="410,102 406,94 414,94" fill="#d97706"/>
+            <text x="428" y="77" font-weight="700" fill="#b45309">Γ_L</text>
+            <!-- b2' -> a2 -->
+            <line x1="405" y1="108" x2="356" y2="108" stroke="#0284c7" stroke-width="2.2"/>
+            <polygon points="356,108 364,104 364,112" fill="#0284c7"/>
+            <text x="380" y="102" text-anchor="middle" font-size="11">1</text>
+            <!-- S12 -->
+            <line x1="345" y1="108" x2="196" y2="108" stroke="#0284c7" stroke-width="2.2"/>
+            <polygon points="196,108 204,104 204,112" fill="#0284c7"/>
+            <text x="270" y="126" text-anchor="middle" font-weight="700" fill="#0369a1">S₁₂</text>
+            <!-- S11 -->
+            <line x1="190" y1="43" x2="190" y2="102" stroke="#0f766e" stroke-width="2.2"/>
+            <polygon points="190,102 186,94 194,94" fill="#0f766e"/>
+            <text x="206" y="77" font-weight="700" fill="#0f766e">S₁₁</text>
+            <!-- S22 -->
+            <line x1="350" y1="103" x2="350" y2="44" stroke="#e11d48" stroke-width="2.2"/>
+            <polygon points="350,44 346,52 354,52" fill="#e11d48"/>
+            <text x="334" y="77" text-anchor="end" font-weight="700" fill="#be123c">S₂₂</text>
+            <!-- Gamma_S -->
+            <line x1="130" y1="103" x2="130" y2="44" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <polygon points="130,44 126,52 134,52" fill="#94a3b8"/>
+            <text x="115" y="77" text-anchor="end" fill="#64748b">Γ_S</text>
+            <line x1="185" y1="108" x2="136" y2="108" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="160" y="102" text-anchor="middle" font-size="11" fill="#64748b">1</text>
+          </svg>
+          <div class="figure-caption">圖 2016-Q11：二埠網路訊號流程圖（求 $\Gamma_{\text{in}} = b_1/a_1$ 時僅考慮 $a_1$ 右側路徑與迴路 $S_{22}\Gamma_L$）。</div>
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案：</strong>
+          $$\Gamma_{\text{in}} = \frac{b_1}{a_1} = S_{11} + \frac{S_{21} S_{12} \Gamma_L}{1 - S_{22} \Gamma_L}$$
+        </div>
+        <h4>解法一：Mason's Gain Rule（梅森增益公式，題目指定訊號流程圖最推薦）</h4>
+        <ol>
+          <li>欲求從 $a_1$ 到 $b_1$ 的轉移函數 $\Gamma_{\text{in}} = b_1/a_1$（視 $a_1$ 為獨立輸入源，故不計左側訊號源反射係數 $\Gamma_S$ 之迴路；右側 $\Gamma_L$ 為負載反射係數）：</li>
+          <li><strong>前向路徑增益（Forward Paths, $P_k$）</strong>：
+            <ul>
+              <li>$P_1 = S_{11}$（$a_1 \to b_1$）</li>
+              <li>$P_2 = S_{21} \cdot 1 \cdot \Gamma_L \cdot 1 \cdot S_{12} = S_{21} S_{12} \Gamma_L$（$a_1 \to b_2 \to a_2' \to b_2' \to a_2 \to b_1$）</li>
+            </ul>
+          </li>
+          <li><strong>一階迴路增益（First-order Loop, $L_1$）</strong>：僅有一條迴路 $L_1 = S_{22} \Gamma_L$（$b_2 \to a_2' \to b_2' \to a_2 \to b_2$），無互不相碰迴路對。</li>
+          <li><strong>圖行列式 $\Delta$ 與路徑餘因子（Cofactors, $\Delta_k$）</strong>：
+            <ul>
+              <li>$\Delta = 1 - L_1 = 1 - S_{22}\Gamma_L$</li>
+              <li>$P_1$ 未碰觸 $L_1$ $\Rightarrow \Delta_1 = 1 - L_1 = 1 - S_{22}\Gamma_L$</li>
+              <li>$P_2$ 碰觸 $L_1$（共用節點 $b_2, a_2$）$\Rightarrow \Delta_2 = 1$</li>
+            </ul>
+          </li>
+          <li>代入梅森公式：
+            $$\Gamma_{\text{in}} = \frac{P_1 \Delta_1 + P_2 \Delta_2}{\Delta} = \frac{S_{11}(1 - S_{22}\Gamma_L) + S_{21} S_{12} \Gamma_L}{1 - S_{22}\Gamma_L} = \mathbf{S_{11} + \frac{S_{21} S_{12} \Gamma_L}{1 - S_{22}\Gamma_L}}$$
+          </li>
+        </ol>
+        <h4>解法二：節點代數消去法（5 秒驗算）</h4>
+        <p>由圖直接寫出節點方程：$b_1 = S_{11}a_1 + S_{12}a_2$、$b_2 = S_{21}a_1 + S_{22}a_2$、$a_2 = \Gamma_L b_2$。將後兩式聯立得 $a_2 = \frac{S_{21}\Gamma_L}{1 - S_{22}\Gamma_L} a_1$，代回第一式即得 $\frac{b_1}{a_1} = S_{11} + \frac{S_{21}S_{12}\Gamma_L}{1 - S_{22}\Gamma_L}$。</p>
+      </article>
+
+      <!-- 2016 Q12 -->
+      <article class="exam-q" id="y16-q12">
+        <div class="exam-q-header">
+          <h3 class="exam-q-title">2016 Q12｜無損傳輸線之 ABCD 矩陣推導</h3>
+          <div class="tag-row">
+            <span class="tag score">15%</span>
+            <a class="tag" href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+          </div>
+        </div>
+        <div class="q-prompt">
+          <strong>原題：</strong>Please derive the ABCD matrix of the lossless transmission line as below. The length and characteristic impedance of the transmission line are $\ell$ and $Z_0$, respectively. The propagation constant of the transmission line is $\beta$.<br>
+          （附圖：傳輸線長 $\ell$、特性阻抗 $Z_0$，埠 1 電壓 $V_1$、電流 $i_1$ 朝右流入；埠 2 電壓 $V_2$、<strong>電流 $i_2$ 朝左流入</strong>。）
+        </div>
+        <div class="ans-box">
+          <strong class="ans-label">參考答案（其中 $\ell$ 為傳輸線實體長度、$Y_0 = 1/Z_0$ 為特性導納）：</strong>
+          $$\begin{bmatrix} A & B \\ C & D \end{bmatrix} = \begin{bmatrix} \cos(\beta\ell) & j Z_0 \sin(\beta\ell) \\ j Y_0 \sin(\beta\ell) & \cos(\beta\ell) \end{bmatrix} \qquad \left(Y_0 = \frac{1}{Z_0}\right)$$
+        </div>
+        <h4>詳細推導步驟（注意 $i_2$ 箭頭方向！）</h4>
+        <ol>
+          <li><strong>設定座標與標準 ABCD 電流定義</strong>：令 Port 1 位於 $z = 0$，Port 2 位於 $z = \ell$。標準 ABCD 矩陣定義埠 2 輸出電流為<strong>流出</strong>埠 2 的電流 $I_2^{\text{out}}$；題圖所標示的 $i_2$ 為<strong>流入</strong>埠 2，故 $I_2^{\text{out}} = -i_2$：
+            $$\begin{bmatrix} V_1 \\ I_1 \end{bmatrix} = \begin{bmatrix} A & B \\ C & D \end{bmatrix} \begin{bmatrix} V_2 \\ -i_2 \end{bmatrix}$$
+          </li>
+          <li><strong>寫出無損傳輸線行波方程</strong>（沿 $+z$ 傳播）：
+            $$V(z) = V^+ e^{-j\beta z} + V^- e^{+j\beta z}, \qquad I(z) = \frac{V^+}{Z_0} e^{-j\beta z} - \frac{V^-}{Z_0} e^{+j\beta z}$$
+          </li>
+          <li><strong>在埠 2（$z = \ell$）求 $V^+$ 與 $V^-$</strong>（注意 $I(\ell) = I_2^{\text{out}} = -i_2$）：
+            $$V_2 = V^+ e^{-j\beta\ell} + V^- e^{+j\beta\ell}, \qquad Z_0 (-i_2) = V^+ e^{-j\beta\ell} - V^- e^{+j\beta\ell}$$
+            兩式相加、相減解出：
+            $$V^+ = \frac{1}{2}\big(V_2 + Z_0(-i_2)\big) e^{+j\beta\ell}, \qquad V^- = \frac{1}{2}\big(V_2 - Z_0(-i_2)\big) e^{-j\beta\ell}$$
+          </li>
+          <li><strong>代回埠 1（$z = 0$）求 $V_1 = V(0)$ 與 $i_1 = I(0)$</strong>：
+            $$V_1 = V^+ + V^- = V_2 \frac{e^{j\beta\ell} + e^{-j\beta\ell}}{2} + Z_0(-i_2)\frac{e^{j\beta\ell} - e^{-j\beta\ell}}{2} = \cos(\beta\ell)\, V_2 + j Z_0 \sin(\beta\ell)\, (-i_2)$$
+            $$i_1 = \frac{V^+ - V^-}{Z_0} = \frac{V_2}{Z_0}\frac{e^{j\beta\ell} - e^{-j\beta\ell}}{2} + (-i_2)\frac{e^{j\beta\ell} + e^{-j\beta\ell}}{2} = j Y_0 \sin(\beta\ell)\, V_2 + \cos(\beta\ell)\, (-i_2)$$
+          </li>
+          <li><strong>寫成矩陣並驗算</strong>：
+            $$\begin{bmatrix} A & B \\ C & D \end{bmatrix} = \begin{bmatrix} \cos(\beta\ell) & j Z_0 \sin(\beta\ell) \\ j Y_0 \sin(\beta\ell) & \cos(\beta\ell) \end{bmatrix}$$
+            <ul>
+              <li>互易性驗算：$AD - BC = \cos^2(\beta\ell) - (j Z_0 \sin\beta\ell)(j Y_0 \sin\beta\ell) = \cos^2(\beta\ell) + \sin^2(\beta\ell) = 1$ ✓</li>
+              <li>對稱性驗算：$A = D$ ✓</li>
+              <li>$\lambda/4$ 變壓器驗算：當 $\beta\ell = \pi/2$，得 $\begin{bmatrix} 0 & jZ_0 \\ j/Z_0 & 0 \end{bmatrix} \Rightarrow Z_{\text{in}} = \frac{A Z_L + B}{C Z_L + D} = \frac{Z_0^2}{Z_L}$ ✓</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ==================== PART III: CHEATSHEET ==================== -->
+      <div class="section-divider" id="cheatsheet">
+        <h2>Part III · 考前必背公式與高頻觀念速查表</h2>
+        <p>考前 10 分鐘快速掃描，確保所有計算題常數、正負號與觀念關鍵字萬無一失。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%">主題</th>
+              <th style="width:46%">核心公式</th>
+              <th style="width:30%">常見陷阱提醒</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>PCB 電磁波參數</strong></td>
+              <td>$\eta = \dfrac{377}{\sqrt{\varepsilon_r}},\quad v_p = \dfrac{c}{\sqrt{\varepsilon_r}},\quad \lambda = \dfrac{v_p}{f}$</td>
+              <td>記得寫 <code>assume μ_r = 1</code>；注意題目頻率是 1 GHz 還是 2 GHz</td>
+            </tr>
+            <tr>
+              <td><strong>無損傳輸線</strong></td>
+              <td>$\Gamma(-L) = \Gamma_0 e^{-j2\beta L}$, $\text{VSWR}=\dfrac{1+|\Gamma_0|}{1-|\Gamma_0|}$<br>$Z_{\text{in}}(-L) = Z_0\dfrac{Z_L + jZ_0\tan(\beta L)}{Z_0 + jZ_L\tan(\beta L)}$</td>
+              <td>往源移動是<strong>負相位 $-2\beta L$</strong>；無損線全線 VSWR 相同</td>
+            </tr>
+            <tr>
+              <td><strong>可用功率 $P_{\text{avs}}$</strong></td>
+              <td>$P_{\text{avs}} = \dfrac{|V_{\text{peak}}|^2}{8R_S} = \dfrac{|V_{\text{rms}}|^2}{4R_S}$<br>$P(\text{dBm}) = 10\log_{10}(P / 1\text{ mW})$</td>
+              <td>看清是 Peak 還是 RMS；不要亂代 $50\,\Omega$</td>
+            </tr>
+            <tr>
+              <td><strong>接收機靈敏度</strong></td>
+              <td>$P_{\text{sens}} = -174 + 10\log_{10}(\text{BW}) + \text{NF} + \text{SNR}_{\min}$</td>
+              <td>單位皆為 dBm / dB；載波頻率不影響熱雜訊底層</td>
+            </tr>
+            <tr>
+              <td><strong>IIP3 雙音公式</strong></td>
+              <td>$\text{IIP3} = P_{\text{in}} + \dfrac{P_{\text{out}} - P_{\text{IM3}}}{2} = P_{\text{in}} + \dfrac{\Delta P}{2}$</td>
+              <td>量測須在線性區（基頻斜率 1、IM3 斜率 3）</td>
+            </tr>
+            <tr>
+              <td><strong>二埠 $\Gamma_{\text{in}}$ 與 ABCD</strong></td>
+              <td>$\Gamma_{\text{in}} = S_{11} + \dfrac{S_{21}S_{12}\Gamma_L}{1 - S_{22}\Gamma_L}$<br>$[\text{ABCD}]_{\text{TL}} = \begin{bmatrix}\cos\beta\ell & jZ_0\sin\beta\ell \\ jY_0\sin\beta\ell & \cos\beta\ell\end{bmatrix}$</td>
+              <td>ABCD 定義為埠 2 電流<strong>流出</strong>；互易檢查 $AD-BC=1$</td>
+            </tr>
+            <tr>
+              <td><strong>Smith 元件換算</strong></td>
+              <td>$L_{\text{ser}} = \dfrac{\Delta x Z_0}{\omega},\ C_{\text{ser}} = \dfrac{-1}{\omega Z_0 \Delta x}$<br>$C_{\text{sh}} = \dfrac{\Delta b}{\omega Z_0},\ L_{\text{sh}} = \dfrac{-Z_0}{\omega \Delta b}$</td>
+              <td>高通 L 型＝<strong>串 $C$ 並 $L$</strong>；低通 L 型＝串 $L$ 並 $C$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">延伸複習導覽</div>
+        <p>想針對單一弱項深入補齊原課程推導，可直接點選上方導覽列或返回 <a href="index.html">講義總覽（index.html）</a> 閱讀對應章節。</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

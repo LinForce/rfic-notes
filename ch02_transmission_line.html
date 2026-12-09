@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.2 傳輸線理論基礎 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a class="active" href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">2.1 為何高頻需要傳輸線理論</a></li>
+        <li><a href="#s2">2.2 六種常見傳輸線結構比較</a></li>
+        <li><a href="#s3">2.3 分布模型與電報方程</a></li>
+        <li><a href="#s4">2.4 反射係數、駐波與輸入阻抗</a></li>
+        <li><a href="#s5">2.5 四種關鍵特殊線長</a></li>
+        <li><a href="#s6">2.6 功率傳輸、共軛匹配與損耗</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>Trans Line part-I-II_unlocked.pdf</code><br>
+        共 23 頁（含 p.14–23 手寫筆記）
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.2 傳輸線理論基礎</h1>
+      <p class="subtitle">對應教材：<code>Trans Line part-I-II_unlocked.pdf</code>（p.1–23）｜從集總電路跨越到電磁波分布參數模型</p>
+
+      <h2 id="s1">2.1 為何高頻需要傳輸線理論？（p.10–12）</h2>
+      <p>在低頻電路中，導線長度 $\ell$ 遠小於電磁波導波波長 $\lambda$，整條導線上各處的電壓與電流幾乎同步，因此可直接對整個元件使用克希荷夫電壓／電流定律（KVL/KCL）。然而在射頻與微波頻段，走線尺寸與波長相當，相位延遲不可忽略：</p>
+      <div class="math-block">
+        $$v_p = \frac{c}{\sqrt{\epsilon_r \mu_r}}, \qquad \lambda = \frac{v_p}{f}, \qquad \theta = \beta \ell = \frac{2\pi \ell}{\lambda}$$
+      </div>
+      <p>其中 $v_p$ 為電磁波相速度（Phase Velocity）、$c \approx 3\times 10^8\text{ m/s}$ 為真空光速、$\epsilon_r$ 與 $\mu_r$ 分別為介質之相對介電常數與相對磁導率（非磁性基板 $\mu_r \approx 1$）、$f$ 為訊號頻率、$\theta$ 為電氣長度（相位延遲，單位 $\text{rad}$）、$\beta = 2\pi/\lambda$ 為相位常數（單位 $\text{rad/m}$）。工程上常以 <strong>$\ell \ge \lambda/10$</strong>（對應 $36^\circ$ 相位差）作為必須採用<strong>分布參數（Distributed Model）</strong>的經驗界線。對於微帶線（Microstrip），電磁場同時分布在空氣與介質基板中，需改用有效介電常數 $\epsilon_{\text{eff}}$ 估算相速度 $v_p \approx c/\sqrt{\epsilon_{\text{eff}}}$。</p>
+
+      <div class="callout">
+        <div class="callout-title">介質的本質阻抗（Intrinsic Impedance, $\eta$）vs 傳輸線的特性阻抗（Characteristic Impedance, $Z_0$）</div>
+        <p>均勻無損介質中，單向傳播之平面電磁波的<strong>電場強度 $E$（單位 $\text{V/m}$）與磁場強度 $H$（單位 $\text{A/m}$）之比值</strong>稱為該介質的<strong>本質阻抗（Intrinsic Impedance, $\eta$）</strong>，只取決於材料本身的導磁率 $\mu = \mu_r\mu_0$ 與介電常數 $\epsilon = \epsilon_r\epsilon_0$（與幾何尺寸無關）：</p>
+        $$\eta = \frac{|\vec{E}|}{|\vec{H}|} = \sqrt{\frac{\mu}{\epsilon}} = \frac{\eta_0}{\sqrt{\epsilon_r/\mu_r}} \approx \frac{377\,\Omega}{\sqrt{\epsilon_r}}\quad (\text{非磁性介質 }\mu_r=1)$$
+        <p>其中真空本質阻抗 $\eta_0 = \sqrt{\mu_0/\epsilon_0} \approx 120\pi \approx 377\,\Omega$。物理上，$\eta$ 與傳輸線的<strong>特性阻抗 $Z_0 = V^+/I^+ = \sqrt{L/C}$</strong>完全類比（一為場域 $E/H$ 之比、一為電路域行波 $V^+/I^+$ 之比）；當電磁波穿越兩種不同 $\eta$ 的介質介面時就會產生反射，正如同傳輸線接上不同 $Z_L \neq Z_0$ 時產生反射。<em>（註：部分考題如 2009/2016 Q2 也會將傳輸線的特性阻抗 $Z_0$ 泛稱為 intrinsic impedance。）</em></p>
+      </div>
+
+      <h2 id="s2">2.2 六種常見傳輸線結構比較（p.2–9）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>結構名稱</th>
+              <th>導體與電磁場特徵</th>
+              <th>特性與應用重點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>雙線（Two-Wire Line）</strong></td>
+              <td>電場連接兩導體、磁場環繞電流，屬開放場</td>
+              <td>易輻射與產生 EMI（電磁干擾）／串擾；常用雙絞線（Twisted Pair）降低干擾</td>
+            </tr>
+            <tr>
+              <td><strong>同軸線（Coaxial Line）</strong></td>
+              <td>內外同心導體，電磁場完全被限制於介質內</td>
+              <td>屏蔽極佳、低損耗（如 RG-58A @ 1 GHz 約 20 dB/100 ft），可用至 40 GHz 以上</td>
+            </tr>
+            <tr>
+              <td><strong>微帶線（Microstrip）</strong></td>
+              <td>頂層訊號線＋基板介質＋底層接地面（準 TEM，橫電磁波）</td>
+              <td>PCB（印刷電路板）最常見；含導體、介質與輻射三種損耗。提高基板 $\epsilon_r$（由電通量密度 $D=\epsilon_0\epsilon_r E$，其中 $\epsilon_0$ 為真空介電常數、$E$ 為電場強度）可讓場更集中於基板內，減少輻射與串擾</td>
+            </tr>
+            <tr>
+              <td><strong>帶狀線（Stripline）</strong></td>
+              <td>訊號線夾在上下兩層接地面之間（均勻介質 TEM）</td>
+              <td>多層 PCB 常用，顯著降低輻射損耗與鄰線干擾</td>
+            </tr>
+            <tr>
+              <td><strong>共面波導（CPW）</strong></td>
+              <td>訊號線（寬 $W$）與左右接地在同一平面（間隙 $S$）</td>
+              <td>特性阻抗 $Z_0$ 由 $W$ 與 $S$ 控制，隔離度佳，非常方便並聯接地元件（免打貫孔）</td>
+            </tr>
+            <tr>
+              <td><strong>接地共面波導（GCPW）</strong></td>
+              <td>CPW 再加上底層接地面（常以接地 Via 貫孔連接上下地）</td>
+              <td>改善高頻模式控制與散熱，廣泛用於毫米波 PCB 與封裝</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="s3">2.3 分布等效電路與電報方程（p.12–15）</h2>
+      <p>將傳輸線切成無限多長度為 $\Delta z$ 的微段，每微段仍滿足 KVL/KCL，由單位長度參數 $R'$（導體串聯電阻）、$L'$（磁場儲能電感）、$G'$（介質漏電導）與 $C'$（電場儲能電容）構成：</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg">
+          <!-- Top wire -->
+          <line x1="40" y1="45" x2="115" y2="45" stroke="#0f3557" stroke-width="2.2"/>
+          <!-- R' -->
+          <polyline points="115,45 125,33 137,57 149,33 161,57 173,33 185,45" fill="none" stroke="#0f3557" stroke-width="2.2"/>
+          <text x="150" y="23" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f3557">R' Δz</text>
+          <line x1="185" y1="45" x2="225" y2="45" stroke="#0f3557" stroke-width="2.2"/>
+          <!-- L' -->
+          <path d="M225,45 Q235,23 245,45 Q255,23 265,45 Q275,23 285,45 Q295,23 305,45" fill="none" stroke="#0f3557" stroke-width="2.2"/>
+          <text x="265" y="23" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f3557">L' Δz</text>
+          <line x1="305" y1="45" x2="620" y2="45" stroke="#0f3557" stroke-width="2.2"/>
+          <!-- Shunt G' -->
+          <line x1="400" y1="45" x2="400" y2="66" stroke="#0d9488" stroke-width="2.2"/>
+          <polyline points="400,66 390,74 410,82 390,90 410,98 400,106" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+          <line x1="400" y1="106" x2="400" y2="125" stroke="#0d9488" stroke-width="2.2"/>
+          <text x="438" y="90" font-size="13" font-weight="bold" fill="#0d9488">G' Δz</text>
+          <!-- Shunt C' -->
+          <line x1="525" y1="45" x2="525" y2="78" stroke="#0d9488" stroke-width="2.2"/>
+          <line x1="508" y1="78" x2="542" y2="78" stroke="#0d9488" stroke-width="2.5"/>
+          <line x1="508" y1="90" x2="542" y2="90" stroke="#0d9488" stroke-width="2.5"/>
+          <line x1="525" y1="90" x2="525" y2="125" stroke="#0d9488" stroke-width="2.2"/>
+          <text x="568" y="90" font-size="13" font-weight="bold" fill="#0d9488">C' Δz</text>
+          <!-- Bottom wire -->
+          <line x1="40" y1="125" x2="620" y2="125" stroke="#0f3557" stroke-width="2.2"/>
+          <!-- Labels -->
+          <text x="20" y="90" font-size="13" fill="#334155">V(z)</text>
+          <text x="628" y="90" font-size="13" fill="#334155">V(z+Δz)</text>
+        </svg>
+        <div class="figure-caption">圖 2.1：傳輸線長度 $\Delta z$ 之分布參數微段等效電路。</div>
+      </div>
+
+      <p>令 $\Delta z \to 0$ 可得相量型<strong>電報方程（Telegrapher's Equations）</strong>與波動方程：</p>
+      <div class="math-block">
+        $$\frac{dV}{dz} = -(R' + j\omega L')I, \qquad \frac{dI}{dz} = -(G' + j\omega C')V$$
+        $$\gamma = \alpha + j\beta = \sqrt{(R'+j\omega L')(G'+j\omega C')}, \qquad Z_0 = \sqrt{\frac{R'+j\omega L'}{G'+j\omega C'}}$$
+      </div>
+      <p>其中 $V, I$ 為位置 $z$ 處之電壓與電流相量、$j=\sqrt{-1}$ 為虛數單位、$\omega = 2\pi f$ 為角頻率、$\gamma$ 為傳播常數（實部 $\alpha$ 為衰減常數，單位 $\text{Np/m}$；虛部 $\beta$ 為相位常數）、$Z_0$ 為傳輸線特性阻抗。其通解為正向行進波與反向反射波之疊加（注意電流反射項帶有<strong>負號</strong>）：</p>
+      <div class="math-block">
+        $$V(z) = V^+ e^{-\gamma z} + V^- e^{+\gamma z}, \qquad I(z) = \frac{V^+ e^{-\gamma z} - V^- e^{+\gamma z}}{Z_0}$$
+      </div>
+      <p>其中 $V^+$ 與 $V^-$ 分別為正向入射波與反向反射波之電壓振幅相量。當為<strong>無損傳輸線（Lossless, $R'=G'=0$）</strong>時：$\alpha=0$、$\beta=\omega\sqrt{L'C'}$、$Z_0=\sqrt{L'/C'}$ 為純實數，且相速度 $v_p = 1/\sqrt{L'C'}$。</p>
+
+      <h2 id="s4">2.4 反射係數、駐波與輸入阻抗（p.16–20）</h2>
+      <p>設負載阻抗 $Z_L$ 位於 $z=0$，邊界條件 $V(0)/I(0)=Z_L$ 決定了負載電壓反射係數 $\Gamma_L$：</p>
+      <div class="math-block">
+        $$\Gamma_L = \frac{V^-}{V^+} = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad Z_L = Z_0\frac{1+\Gamma_L}{1-\Gamma_L}$$
+      </div>
+      <p>由負載往訊號源移動距離 $d$（無損線），該處反射係數 $\Gamma(d)$ 僅相位順時針旋轉 $2\beta d$，往負載看入的輸入阻抗 $Z_{\text{in}}(d)$ 由傳輸線阻抗轉換公式決定：</p>
+      <div class="math-block">
+        $$\Gamma(d) = \Gamma_L e^{-j2\beta d}, \qquad Z_{\text{in}}(d) = Z_0\frac{Z_L + jZ_0\tan(\beta d)}{Z_0 + jZ_L\tan(\beta d)}$$
+      </div>
+      <p>入射與反射波疊加形成駐波，沿線電壓振幅最大值 $|V|_{\max}$ 與最小值 $|V|_{\min}$ 之比定義為<strong>電壓駐波比（VSWR, Voltage Standing Wave Ratio）</strong>（其中 $|\Gamma|$ 為反射係數大小）：</p>
+      <div class="math-block">
+        $$|V|_{\max} = |V^+|(1+|\Gamma|), \quad |V|_{\min} = |V^+|(1-|\Gamma|), \quad \text{VSWR} = \frac{|V|_{\max}}{|V|_{\min}} = \frac{1+|\Gamma|}{1-|\Gamma|}$$
+      </div>
+      <ul>
+        <li>相鄰電壓波峰（或相鄰波谷）相距 $\lambda/2$；波峰到最近波谷相距 $\lambda/4$。</li>
+        <li>$Z_L = Z_0 \Rightarrow \Gamma_L = 0, \text{VSWR} = 1$（完全匹配）；短路 $\Gamma_L=-1$；開路 $\Gamma_L=+1$；純電抗 $|\Gamma_L|=1$（全反射，無淨功率吸收）。</li>
+      </ul>
+
+      <h2 id="s5">2.5 四種關鍵特殊線長（p.18–20）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>線長 / 終端</th>
+              <th>輸入阻抗公式</th>
+              <th>工程物理意義與應用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$d = \lambda/4$（$\beta d = \pi/2$）</td>
+              <td>$Z_{\text{in}} = \dfrac{Z_0^2}{Z_L}$</td>
+              <td><strong>阻抗反轉器（Quarter-Wave Transformer）</strong>：開路變短路、短路變開路；匹配純實數源電阻 $R_S$ 與負載電阻 $R_L$ 時，匹配段特性阻抗取 $Z_t = \sqrt{R_S R_L}$</td>
+            </tr>
+            <tr>
+              <td>$d = \lambda/2$（$\beta d = \pi$）</td>
+              <td>$Z_{\text{in}} = Z_L$</td>
+              <td>阻抗完全重複（與特性阻抗 $Z_0$ 無關）</td>
+            </tr>
+            <tr>
+              <td>短路支節（Short Stub）</td>
+              <td>$Z_{\text{short}} = jZ_0\tan(\beta d)$</td>
+              <td>$0 &lt; d &lt; \lambda/4$ 呈<strong>電感性</strong>；$\lambda/4 &lt; d &lt; \lambda/2$ 呈<strong>電容性</strong></td>
+            </tr>
+            <tr>
+              <td>開路支節（Open Stub）</td>
+              <td>$Z_{\text{open}} = -jZ_0\cot(\beta d)$</td>
+              <td>$0 &lt; d &lt; \lambda/4$ 呈<strong>電容性</strong>；$\lambda/4 &lt; d &lt; \lambda/2$ 呈<strong>電感性</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="s6">2.6 功率傳輸、共軛匹配與損耗（p.20–23）</h2>
+      <p>在正實數 $Z_0$ 與峰值相量下，沿線傳遞至負載的淨平均功率 $P_{\text{net}}$（其中 $\Re\{\cdot\}$ 表示取實部、$I^*$ 為電流相量 $I$ 之複數共軛）為入射功率減去反射功率：</p>
+      <div class="math-block">
+        $$P_{\text{net}} = \frac{1}{2}\Re\{V I^*\} = \frac{|V^+|^2}{2Z_0}\left(1 - |\Gamma|^2\right)$$
+      </div>
+      <p>若訊號源開路電壓峰值相量為 $V_S$、串聯內阻抗 $Z_S = R_S + jX_S$（其中 $R_S$ 為源電阻、$X_S$ 為源電抗），最大可用功率（Maximum Available Power）發生於<strong>共軛匹配 $Z_{\text{in}} = Z_S^*$</strong>（$Z_S^*$ 為 $Z_S$ 之複數共軛），其值為 $P_{\text{avs}} = \dfrac{|V_S|^2}{8R_S}$。</p>
+
+      <div class="callout pitfall">
+        <div class="callout-title">兩大常見觀念陷阱</div>
+        <ol>
+          <li><strong>共軛匹配 ≠ 無反射</strong>：最大功率傳輸要求 $Z_{\text{in}} = Z_S^*$；傳輸線上無反射要求 $Z_{\text{in}} = Z_0$。只有當訊號源剛好為實數且 $Z_S = Z_0$ 時兩者才等價。</li>
+          <li><strong>回波損耗（RL, Return Loss）vs 失配損耗（ML, Mismatch Loss）vs 插入損耗（IL, Insertion Loss）</strong>：
+            $$\text{RL} = -20\log_{10}|\Gamma|\ [\text{dB}], \qquad \text{ML} = -10\log_{10}(1-|\Gamma|^2)\ [\text{dB}]$$
+            教材 p.23 將 $-10\log_{10}(1-|\Gamma|^2)$ 標為 Insertion Loss，這僅在<strong>網路完全無損</strong>時成立；一般含損耗之二埠插入損耗應以正向傳輸 S 參數 $S_{21}$ 定義為 $\text{IL} = -20\log_{10}|S_{21}|$。
+          </li>
+        </ol>
+      </div>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能由 $\epsilon_r$ 與 $f$ 算出導波波長 $\lambda$，並判斷走線是否超過 $\lambda/10$ 門檻。</li>
+        <li>熟記六種傳輸線結構之優缺點，以及高 $\epsilon_r$ 基板為何能降低微帶線場洩漏。</li>
+        <li>能寫出無損線 $Z_0, \beta, v_p, \Gamma_L, \Gamma(d), Z_{\text{in}}(d), \text{VSWR}$ 與開／短路支節阻抗公式。</li>
+        <li>清楚區分 Return Loss、Mismatch Loss 與一般二埠 Insertion Loss，以及共軛匹配與無反射條件。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="ch01_transceiver.html">← 上一章：Ch.1 RF 收發機架構</a>
+        <a href="ch03_smith_chart_sparam.html">下一章：Ch.3 Smith Chart 與 S 參數 →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

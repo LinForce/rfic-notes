@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.8 振盪器（Oscillator / VCO）設計 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a class="active" href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">8.1 VCO 指標與 Barkhausen 準則</a></li>
+        <li><a href="#s2">8.2 Ring、Colpitts、Hartley 與負阻觀點</a></li>
+        <li><a href="#s3">8.3 相位雜訊定義與 Leeson 模型</a></li>
+        <li><a href="#s4">8.4 Hajimiri LTV 相位雜訊模型（ISF）</a></li>
+        <li><a href="#s5">8.5 除頻、Pushing 與 Pulling</a></li>
+        <li><a href="#s6">8.6 毫米波 VCO 拓樸、尾電流濾波與 AM-PM</a></li>
+        <li><a href="#s7">8.7 寬頻模式切換（Mode-Switching）振盪器</a></li>
+        <li><a href="#s8">8.8 正交訊號產生（QVCO 與除頻法）</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>Oscillators_unlocked.pdf</code><br>
+        共 89 頁
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.8 振盪器（Oscillator / VCO）設計</h1>
+      <p class="subtitle">對應教材：<code>Oscillators_unlocked.pdf</code>（p.1–89）｜從基本振盪條件、Leeson / Hajimiri 相位雜訊理論到毫米波與正交 VCO 設計</p>
+
+      <h2 id="s1">8.1 VCO 關鍵指標與 Barkhausen 準則（p.2–4）</h2>
+      <p>壓控振盪器（Voltage-Controlled Oscillator, VCO）輸出角頻率隨控制電壓變化：$\omega_{\text{out}} = \omega_0 + K_{\text{VCO}} V_{\text{cont}}$（其中 $\omega_{\text{out}}$ 為輸出振盪角頻率、$\omega_0$ 為自由振盪角頻率、$K_{\text{VCO}}$ 為 VCO 調頻增益／壓控靈敏度、$V_{\text{cont}}$ 為調頻控制電壓）。核心八大設計指標包含：<strong>Free-running Frequency、Tuning Range、Tuning Linearity、Output Power、Power Dissipation、Phase Noise、Frequency Pushing &amp; Pulling</strong> 以及輸出頻譜純度（諧波抑制）。</p>
+      <p>對於正回授系統之電壓轉移函數 $V_{\text{out}}/V_{\text{in}} = \dfrac{A}{1 - A H(s)}$，起振需滿足 <strong>Barkhausen 準則</strong>（實務起振設計常取迴路增益 $|A H| \ge 2\text{–}3$ 以確保在製程變異下可靠起振，最終靠主動元件非線性限幅穩態於 1）：</p>
+      <div class="math-block">
+        $$|A \cdot H(j\omega_0)| = 1, \qquad \angle\!\left[A \cdot H(j\omega_0)\right] = 360^\circ \times k$$
+      </div>
+      <p>其中 $A$ 為前向放大級增益，$H(s)$ 為回授網路轉移函數（$s$ 為拉普拉斯複頻率變數，穩態時 $s = j\omega_0$，$j$ 為虛數單位），$k$ 為任意整數。</p>
+
+      <h2 id="s2">8.2 Ring、Colpitts、Hartley 與負阻觀點（p.5–11）</h2>
+      <ul>
+        <li><strong>Ring Oscillator（p.5）</strong>：$n$ 級奇數反相器串接（每級延遲 $T_D$），振盪頻率 $f_{\text{osc}} = \dfrac{1}{2 n T_D}$。優點為面積極小、調頻範圍寬；缺點為對製程與電源敏感、功耗高、<strong>相位雜訊極差</strong>（因無儲能諧振槽）。</li>
+        <li><strong>Colpitts 與 Hartley（p.6–8）</strong>（$L, L_1, L_2$ 為諧振槽電感，$C, C_1, C_2$ 為諧振槽電容）：
+          $$\text{Colpitts（電容分壓）：}\; \omega_0 = \frac{1}{\sqrt{L \frac{C_1 C_2}{C_1+C_2}}}, \qquad \text{Hartley（電感分壓）：}\; \omega_0 = \frac{1}{\sqrt{(L_1+L_2)C}}$$
+        </li>
+        <li><strong>單埠負阻觀點（One-Port View, p.7）</strong>：將 Colpitts 電晶體與分壓電容 $C_1, C_2$ 視為單埠主動網路，其輸入阻抗 $Z_{\text{in}}$ 呈現<strong>等效負電阻</strong>用以抵消電感－電容諧振槽（LC Tank）的寄生損耗（其中 $g_m$ 為電晶體跨導、$\omega$ 為工作角頻率）：
+          $$Z_{\text{in}} = \frac{1}{j\omega C_1} + \frac{1}{j\omega C_2} - \frac{g_m}{\omega^2 C_1 C_2}$$
+        </li>
+        <li><strong>LC Tank 品質因子（$Q$ 值）與電感選擇（p.9–11）</strong>：並聯 LC Tank 之 $Q = \dfrac{R_p}{\omega_0 L} = \omega_0 C R_p = \dfrac{f_0}{\text{BW}}$（其中 $R_p$ 為諧振槽等效並聯損耗電阻、$f_0 = \omega_0/(2\pi)$ 為中心頻率、$\text{BW}$ 為 $-3\text{ dB}$ 頻寬）。加大電感 $L$ 可在相同偏壓電流 $I_{\text{bias}}$ 下換取更大輸出電壓擺幅（$V_{\text{swing}} \propto I_{\text{bias}} R_p \propto Q \omega_0 L$），但過大電感會降低自諧振頻率（SRF）並增加寄生電容、壓縮調頻範圍。</li>
+      </ul>
+
+      <h2 id="s3">8.3 相位雜訊定義與 Leeson 線性時不變模型（p.12–16）</h2>
+      <p>振盪器受熱雜訊與 $1/f$ 閃爍雜訊擾動，在載波 $f_0$ 兩側形成裙擺（Skirt）。<strong>單邊帶相位雜訊（Phase Noise, $\mathcal{L}(\Delta f)$）</strong>定義為偏離載波 $\Delta f$ 處、1 Hz 頻寬內之單邊帶雜訊功率 $P_{\text{ssb}}$ 與載波訊號功率 $P_{\text{sig}}$ 之比值（單位 $\text{dBc/Hz}$ 為相對載波功率之每赫茲分貝數）：</p>
+      <div class="math-block">
+        $$\mathcal{L}(\Delta f) = 10\log_{10}\!\left(\frac{P_{\text{ssb}}(\text{per 1 Hz at } f_0 + \Delta f)}{P_{\text{sig}}}\right)\ [\text{dBc/Hz}]$$
+      </div>
+      <p>在接收機中，本地振盪器（LO）相位雜訊會與鄰近頻道的強干擾訊號混頻，將強干擾的雜訊裙擺直接搬移到目標訊號頻帶內，造成致命的<strong>互易混頻（Reciprocal Mixing，p.14）</strong>。</p>
+      <h3>Leeson's Phase Noise Model（p.15–16）</h3>
+      <div class="math-block">
+        $$\mathcal{L}(\Delta\omega) = 10\log_{10}\!\left\{ \frac{2 F k T}{P_{\text{sig}}} \left[ 1 + \left(\frac{\omega_0}{2 Q \Delta\omega}\right)^2 \right] \left( 1 + \frac{\Delta\omega_{1/f^3}}{|\Delta\omega|} \right) \right\}$$
+      </div>
+      <p>其中 $\Delta\omega = 2\pi\Delta f$ 為角頻率偏移，$F$ 為經驗雜訊因子，$k$ 為波茲曼常數（$1.38\times 10^{-23}\text{ J/K}$），$T$ 為絕對溫度（K），$\Delta\omega_{1/f^3}$ 為 $1/f^3$ 與 $1/f^2$ 區域之間的轉角頻率。</p>
+      <ul>
+        <li>頻譜呈三段斜率（$\text{dB/dec}$ 為每十倍頻程的分貝變化量）：近端 <strong>$-30\text{ dB/dec}$（$1/f^3$ 區，由元件 $1/f$ 雜訊上轉換）</strong> → 中段 <strong>$-20\text{ dB/dec}$（$1/f^2$ 區，熱雜訊經諧振槽積分）</strong> → 遠端平坦雜訊底。</li>
+        <li><strong>Leeson 模型啟示</strong>：提高 Tank 品質因子 $Q$ 與訊號功率 $P_{\text{sig}}$，並降低雜訊因子 $F$；但其缺點在於 $F$ 與 $\Delta\omega_{1/f^3}$ 皆為經驗擬合參數，無法預測波形對稱性如何影響 $1/f$ 雜訊上轉換。</li>
+      </ul>
+
+      <h2 id="s4">8.4 Hajimiri–Lee 線性時變（LTV）相位雜訊模型（p.17–28）</h2>
+      <p>Ali Hajimiri 與 Thomas Lee 指出：振盪器對雜訊電流脈衝的相位敏感度是<strong>週期性時變（Linear Time-Varying）</strong>的！</p>
+      <ul>
+        <li>若電流脈衝注入於<strong>波形波峰（Peak）</strong>：僅改變振幅（會被限幅機制恢復），<strong>零交越點（相位）幾乎不變</strong>！</li>
+        <li>若電流脈衝注入於<strong>零交越點（Zero-Crossing）</strong>：振幅幾乎不變，卻造成<strong>最大的永久相位偏移</strong>！</li>
+      </ul>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left: LC Waveform & ISF -->
+          <line x1="40" y1="95" x2="340" y2="95" stroke="#94a3b8" stroke-width="1.2"/>
+          <!-- Sine wave (output voltage) -->
+          <path d="M 45 95 C 70 25, 110 25, 135 95 C 160 165, 200 165, 225 95 C 250 25, 290 25, 315 95" fill="none" stroke="#0f3557" stroke-width="2.5"/>
+          <!-- Cosine wave (ISF ~ derivative) -->
+          <path d="M 45 45 C 70 45, 78 95, 90 95 C 102 95, 115 145, 135 145 C 155 145, 168 95, 180 95 C 192 95, 205 45, 225 45 C 245 45, 258 95, 270 95 C 282 95, 295 145, 315 145" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 3"/>
+          <!-- Peak marker -->
+          <circle cx="90" cy="43" r="5" fill="#0d9488"/>
+          <text x="90" y="25" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f766e">波峰：Γ ≈ 0（最不敏感）</text>
+          <!-- Zero crossing marker -->
+          <circle cx="135" cy="95" r="5" fill="#dc2626"/>
+          <text x="165" y="172" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#b91c1c">零交越點：|Γ| 最大（最敏感）</text>
+          <!-- Legend -->
+          <line x1="390" y1="55" x2="425" y2="55" stroke="#0f3557" stroke-width="2.5"/>
+          <text x="435" y="60" font-size="13" fill="#0f3557">振盪器電壓波形 v(t)</text>
+          <line x1="390" y1="85" x2="425" y2="85" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 3"/>
+          <text x="435" y="90" font-size="13" fill="#b91c1c">脈衝靈敏度函數 ISF Γ(ω₀t)</text>
+          <rect x="390" y="108" width="265" height="58" rx="6" fill="#edf7fa" stroke="#0d9488" stroke-width="1.2"/>
+          <text x="402" y="128" font-size="12.5" font-weight="bold" fill="#0f3557">低雜訊黃金法則（p.28）：</text>
+          <text x="402" y="146" font-size="12" fill="#1e293b">1. 僅在波峰（Γ 最小時）注入能量</text>
+          <text x="402" y="160" font-size="12" fill="#1e293b">2. 保持波形對稱使 c₀ ≈ 0 抑制 1/f³</text>
+        </svg>
+        <div class="figure-caption">圖 8.1：LC 振盪器波形與脈衝靈敏度函數（ISF）之正交關係（教材 p.17–19, 28）。</div>
+      </div>
+
+      <h3>ISF、雜訊折疊與 $1/f^2$、$1/f^3$ 解析公式（p.18–27）</h3>
+      <p>定義無因次、週期 $2\pi$ 之<strong>脈衝靈敏度函數（Impulse Sensitivity Function, ISF，記為 $\Gamma(\omega_0\tau)$，$\tau$ 為脈衝注入時刻）</strong>，其相位脈衝響應為 $h_\phi(t,\tau) = \dfrac{\Gamma(\omega_0\tau)}{q_{\max}}u(t-\tau)$（其中 $t$ 為觀察時間、$u(t-\tau)$ 為單位步階函數、$q_{\max} = C V_{\text{max}}$ 為諧振槽最大儲存電荷、$V_{\text{max}}$ 為電容最大電壓擺幅）。將 $\Gamma(x) = \frac{c_0}{2} + \sum_{n=1}^\infty c_n \cos(nx+\theta_n)$（$x=\omega_0\tau$ 為歸一化相位，$c_0/2$ 為直流分量，$c_n, \theta_n$ 為第 $n$ 次諧波傅立葉係數與相位）展開並應用 Parseval 定理（ISF 均方根值滿足 $\Gamma_{\text{rms}}^2 = \frac{1}{2}\sum c_n^2$）：</p>
+      <div class="math-block">
+        $$1/f^2\text{ 區：}\quad \mathcal{L}(\Delta\omega) = 10\log_{10}\!\left(\frac{\Gamma_{\text{rms}}^2}{q_{\max}^2}\cdot\frac{\overline{i_n^2}/\Delta f}{2\Delta\omega^2}\right)$$
+        $$1/f^3\text{ 區：}\quad \mathcal{L}(\Delta\omega) = 10\log_{10}\!\left(\frac{c_0^2}{q_{\max}^2}\cdot\frac{\overline{i_n^2}/\Delta f}{8\Delta\omega^2}\cdot\frac{\omega_{1/f}}{\Delta\omega}\right), \qquad \omega_{1/f^3} = \omega_{1/f}\cdot\frac{c_0^2}{2\Gamma_{\text{rms}}^2}$$
+      </div>
+      <p>其中 $\overline{i_n^2}/\Delta f$ 為雜訊電流功率頻譜密度，$\omega_{1/f}$ 為元件本身的 $1/f$ 雜訊轉角角頻率，$\omega_{1/f^3}$ 為相位雜訊 $1/f^3$ 轉角角頻率。</p>
+      <ul>
+        <li><strong>三大關鍵推論（p.23–28）</strong>：
+          <ol>
+            <li><strong>雜訊折疊（Noise Folding）</strong>：所有位於 $n\omega_0 \pm \Delta\omega$ 附近的雜訊都會乘上 $c_n$ 折疊進載波相位雜訊中。</li>
+            <li><strong>$1/f^3$ 轉角頻率可大幅壓低</strong>：$\omega_{1/f^3}$ 不等於元件 $\omega_{1/f}$！只要讓振盪器上升／下降波形高度對稱，就能使 ISF 的直流分量 $c_0 \to 0$，大幅壓制 $1/f$ 雜訊上轉換。</li>
+            <li><strong>週期平穩雜訊（Cyclostationary Noise）</strong>：考慮雜訊源本身隨時間調變之雜訊調變函數 $\alpha(x)$，定義有效脈衝靈敏度函數 $\Gamma_{\text{eff}}(x) = \Gamma(x)\alpha(x)$。理想 LC 振盪器（如 Class-C）應讓電晶體多數時間關閉，僅在波峰（$\Gamma \approx 0$）短暫導通補能；反觀 Ring 振盪器偏偏在轉態（$\Gamma$ 最大）時電流最大，故雜訊極差。</li>
+          </ol>
+        </li>
+      </ul>
+
+      <h2 id="s5">8.5 除頻器、Pushing 與 Pulling（p.29–32）</h2>
+      <ul>
+        <li><strong>除頻對相位雜訊的改善（p.29）</strong>：將振盪器輸出除以除頻倍率 $N$，相位偏移縮小 $N$ 倍，相位雜訊改善 <strong>$20\log_{10}(N)\text{ dB}$</strong>（例如 $\div 2$ 改善 $6\text{ dB}$）。</li>
+        <li><strong>Frequency Pushing（p.30）</strong>：振盪頻率對電源電壓變動的靈敏度（Hz/V），可藉由提高 Tank $Q$ 與加裝低壓差穩壓器（Low-Dropout Regulator, LDO）改善。</li>
+        <li><strong>Frequency Pulling（p.31–32）</strong>：負載阻抗變動（如功率放大器 PA 開關或天線電壓駐波比 VSWR 變化）拉偏振盪頻率（例如規定 VSWR = 2.5 下偏移 $&lt;1\text{ kHz}$），須藉由在 VCO 輸出端加裝<strong>緩衝放大器（Buffer）隔離</strong>來改善。</li>
+      </ul>
+
+      <h2 id="s6">8.6 毫米波 VCO 拓樸、尾電流濾波與 Varactor AM-to-PM（p.33–56）</h2>
+      <ul>
+        <li><strong>常見毫米波 VCO 拓樸（p.33–49）</strong>：Cross-coupled VCO（對稱線圈中心抽頭、低壓低功耗）、<strong>Push-Push VCO</strong>（提取共模二次諧波 $2f_0$ 突破電晶體最高振盪頻率 $f_{\max}$ 限制，基頻由四分之一波長 $\lambda/4$ 傳輸線隔離，$\lambda$ 為波長）、負跨導（Negative-$G_m$）搭配微帶線（Microstrip Line, MSL）電感、Interpolative VCO（可調相位插值）、以及 0.7 V Body-Bias 低壓毫米波 VCO（透過正偏 Body 降低臨界電壓 $V_{th}$）。</li>
+        <li><strong>尾電流源 $2\omega_0$ 濾波技術（Current Source Filtering, p.50–51）</strong>：當擺幅過大時交叉耦合電晶體進入線性區（Triode），尾電流源寄生電容會透過極小導通電阻 $R_{\text{on}}$ 直接拉低 Tank $Q$ 值！在尾電流節點加入<strong>諧振於共模二次諧波 $2\omega_0$ 的 LC 濾波網路</strong>（同時以大電容旁路尾電流源高頻雜訊），在共模二次諧波處呈現極高阻抗，既阻止 Tank 能量洩漏又阻斷尾電流雜訊上轉換。</li>
+        <li><strong>Varactor 振幅轉相位（AM-to-PM）轉換（p.52–56）</strong>：大振幅雜訊（AM）調變可變電容（Varactor）之電壓相依非線性電容 $C(V)$，進而轉換為頻率／相位雜訊（PM）。比較三種接法（Bonfanti, TCAS-I 2006）：單端調諧（非對稱，AM-PM 最嚴重）→ 差動調諧（等效 $C(V)$ 為偶函數，改善一次項）→ <strong>背對背串聯（Back-to-Back Series Varactors）</strong>大幅壓平電容變化、最有效抑制 AM-PM，代價是 Varactor 面積增為 4 倍。</li>
+      </ul>
+
+      <h2 id="s7">8.7 寬頻模式切換振盪器（Mode-Switching Oscillators, p.57–79）</h2>
+      <p>毫米波 VCO 單靠 Varactor 調頻範圍往往極窄（僅 1–2%）。為在不犧牲相位雜訊下大幅擴展頻寬，教材深入介紹兩種前沿模式切換架構：</p>
+      <ul>
+        <li><strong>電容式雙模切換（Capacitive Mode-Switching, Li &amp; Afshari 2011, p.57–63）</strong>：利用耦合 LC 諧振器的<strong>偶模（Even Mode）與奇模（Odd Mode）</strong>切換不同諧振頻率，並以電容分壓器防止大擺幅誤觸開關導通。</li>
+        <li><strong>變壓器混合模式切換 Push-Push 振盪器（Hybrid LC Mode-Switching, Shu et al. 2019, p.64–79）</strong>：於 28 nm 互補式金氧半（CMOS）製程實現 169.6 GHz 寬頻低雜訊輸出。利用變壓器耦合在奇模磁場（$H_{\text{odd}}$）降低等效電感、在偶模磁場（$H_{\text{even}}$）增加等效電容，同時變壓器諧振槽 $Q$ 值可近似放大為原電感之 $(1+k_m)$ 倍（$k_m$ 為變壓器磁耦合係數），並於最底層金屬 M1 加裝 Floating-Ground Shield 降低基板損耗。</li>
+      </ul>
+
+      <h2 id="s8">8.8 正交訊號產生技術（Quadrature Signal Generation, p.80–89）</h2>
+      <p>同相／正交（In-phase / Quadrature, I/Q）調變與鏡像抑制架構皆需要精確的 $0^\circ / 90^\circ / 180^\circ / 270^\circ$ 四相 LO 訊號，主要實作路線包含：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>技術分類</th>
+              <th>代表架構</th>
+              <th>核心優缺點與權衡</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>耦合雙 LC-VCO（正交壓控振盪器 QVCO）</strong></td>
+              <td><strong>P-QVCO</strong>（並聯耦合，p.82）<br><strong>TS-QVCO</strong>（頂部串聯耦合，p.83）<br><strong>BS-QVCO</strong>（底部串聯耦合，p.84）</td>
+              <td>P-QVCO 存在「相位雜訊 vs I/Q 相位精準度」的強烈權衡；TS-QVCO 打破此權衡；BS-QVCO 較 TS-QVCO 相位雜訊更佳但相位誤差略高</td>
+            </tr>
+            <tr>
+              <td><strong>進階低雜訊 QVCO</strong></td>
+              <td><strong>Super-harmonic QVCO</strong>（p.85）<br><strong>In-Phase-Coupled Class-C QVCO</strong>（p.86–87）</td>
+              <td>Super-harmonic 透過 $2\omega_0$ 尾節點反相耦合獲高擺幅與低雜訊；Class-C 搭配小導通角同相耦合徹底消除雜訊與精度權衡</td>
+            </tr>
+            <tr>
+              <td><strong>2× 頻率除二法</strong>（p.88）</td>
+              <td>雙倍頻差動 VCO + 除二除頻器（$\div 2$）</td>
+              <td>直接產出極精準四相訊號且避開 PA Pulling；代價是 VCO 與除頻器須工作在 $2f_0$，高頻功耗大</td>
+            </tr>
+            <tr>
+              <td><strong>其他方法</strong>（p.81, 89）</td>
+              <td>Haven's Technique（電阻－電容相移網路 RC-CR + 限幅器）、偶數級 Ring / Rotary Oscillator</td>
+              <td>RC-CR 面積小但具損耗與窄頻限制；Rotary 行波振盪器適合超高速多相時脈</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能寫出 Barkhausen 條件、Colpitts 單埠負阻公式，並比較 LC 與 Ring 振盪器的核心差異。</li>
+        <li>熟記 Leeson 公式各參數對相位雜訊的影響，以及 $-30$ 與 $-20\text{ dB/dec}$ 的物理來源。</li>
+        <li>能用 Hajimiri LTV/ISF 理論解釋：(1) 波峰 vs 零交越注入的差異、(2) 波形對稱如何壓低 $c_0$ 與 $1/f^3$ 轉角頻率、(3) Class-C 為何相位雜訊優越。</li>
+        <li>能說明 $2\omega_0$ 尾電流濾波、Back-to-Back Varactor 與 Pushing/Pulling 抑制手法的原理。</li>
+        <li>能比較 P-QVCO、TS/BS-QVCO、Super-harmonic QVCO 與 $2f_0$ 除二法的優缺點。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="ch07_mixer.html">← 上一章：Ch.7 混頻器設計</a>
+        <a href="index.html">回到課程總覽首頁 ↺</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RFIC 射頻積體電路設計 · 完整分章教學講義</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a class="active" href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 片上被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 RF放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout single-col">
+    <main>
+      <section class="hero">
+        <h1>RFIC 射頻積體電路設計：完整分章教學講義</h1>
+        <p>依據台大電機（NTU-GIEE）陳怡然教授 Applied Microwave Technology Group 全部 8 份課程投影片與手寫筆記（共 381 頁）重新編寫。採模組化分章設計，以繁體中文為主、保留核心英文專有名詞，搭配 KaTeX 數學公式、電路／架構示意圖、原教材完整算例與考前檢核清單。</p>
+        <div class="badge-row">
+          <span class="badge">完整涵蓋 8 份 PDF（381 頁）</span>
+          <span class="badge">分章輕量載入 · 支援列印</span>
+          <span class="badge">含教材例題與陷阱提示</span>
+          <span class="badge">含互動式 Smith Chart 速查</span>
+        </div>
+      </section>
+
+      <h2>建議學習路線與章節導覽</h2>
+      <p>全課程可分為四大主軸：<strong>系統觀（Ch.1）→ 微波與匹配基礎（Ch.2–4）→ 矽基被動元件（Ch.5）→ 核心主動電路（Ch.6–8）</strong>。點選下方卡片即可進入各章詳細教學。</p>
+
+      <div class="card-grid">
+        <a class="chapter-card" href="ch01_transceiver.html">
+          <span class="chapter-num">Chapter 01 · 系統架構</span>
+          <h3>RF 收發機架構與系統指標</h3>
+          <p>EVM、ACPR、靈敏度與 SFDR、Link Budget、超外差、鏡像干擾與 Hartley/Weaver、零中頻（Zero-IF）六大問題、Low-IF 與發射機架構。</p>
+          <div class="chapter-meta">
+            <span>RF Transceiver_slide_rev_6.1</span>
+            <span>58 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="ch02_transmission_line.html">
+          <span class="chapter-num">Chapter 02 · 微波基礎</span>
+          <h3>傳輸線理論基礎</h3>
+          <p>何時需分布模型（λ/10）、六種平面與同軸結構、電報方程、反射係數與駐波 VSWR、特殊線長、共軛匹配與回波／失配損耗。</p>
+          <div class="chapter-meta">
+            <span>Trans Line part-I-II</span>
+            <span>23 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="ch03_smith_chart_sparam.html">
+          <span class="chapter-num">Chapter 03 · 核心工具</span>
+          <h3>反射係數、Smith Chart 與 S 參數</h3>
+          <p>等電阻圓與等電抗弧推導、沿線旋轉讀圖、Z–Y 180° 轉換、串並聯 L/C 與 Stub 軌跡、Z/Y/h/ABCD 與 S 參數、訊號流程圖與速查工具。</p>
+          <div class="chapter-meta">
+            <span>Refection_Smith</span>
+            <span>36 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="ch04_matching.html">
+          <span class="chapter-num">Chapter 04 · 匹配設計</span>
+          <h3>阻抗匹配網路設計</h3>
+          <p>L 型八種拓樸與禁區、節點 Qn 與負載 QL 頻寬估算、T/π 型三元件 Q 值控制、微帶線＋並聯電容、單支節與平衡支節設計。</p>
+          <div class="chapter-meta">
+            <span>Matching</span>
+            <span>45 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="ch05_passive_ic.html">
+          <span class="chapter-num">Chapter 05 · 片上元件</span>
+          <h3>矽基片上電感、變壓器與電容</h3>
+          <p>螺旋電感損耗與 π 模型、1-Port/2-Port Q 萃取、PGS/多層金屬/漸變線寬 Q 提升技術、SCT/PCT 變壓器、MIM/MOM 電容與 MOS Varactor。</p>
+          <div class="chapter-meta">
+            <span>Inductor and Capacitor</span>
+            <span>41 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="ch06_rf_amplifier.html">
+          <span class="chapter-num">Chapter 06 · 主動電路 I</span>
+          <h3>RF 電晶體放大器設計</h3>
+          <p>三種功率增益（GT/GA/GP）、穩定圓與 k-Δ/μ 因子、恆定增益圓與 MAG、等雜訊圓與折衷、P1dB/IIP3/SFDR、多級串接與平衡／負回授寬頻架構。</p>
+          <div class="chapter-meta">
+            <span>RF Amplifier</span>
+            <span>54 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="ch07_mixer.html">
+          <span class="chapter-num">Chapter 07 · 主動電路 II</span>
+          <h3>混頻器（Mixers）設計</h3>
+          <p>SSB vs DSB 雜訊係數、埠間隔離度、單／雙平衡與主動／被動比較、切換函數傅立葉展開、Gilbert Cell、偶次諧波混頻器（EHM）、Current Bleeding/Reuse。</p>
+          <div class="chapter-meta">
+            <span>Mixer</span>
+            <span>35 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="ch08_oscillators.html">
+          <span class="chapter-num">Chapter 08 · 主動電路 III</span>
+          <h3>振盪器（Oscillator / VCO）設計</h3>
+          <p>Barkhausen、Colpitts 單埠負阻、LC vs Ring、Leeson 與 Hajimiri LTV/ISF 相位雜訊模型、Pushing/Pulling、2ω0 尾電流濾波、AM-PM、模式切換與 QVCO。</p>
+          <div class="chapter-meta">
+            <span>Oscillators</span>
+            <span>89 頁</span>
+          </div>
+        </a>
+
+        <a class="chapter-card" href="past_exams.html" style="border-color: var(--accent); background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);">
+          <span class="chapter-num" style="color: var(--accent);">Past Exams · 歷屆精解</span>
+          <h3>歷屆考古題精解與高頻考點</h3>
+          <p>完整收錄 2009 期中考（8 題）與 2016 補考（12 題）逐題詳解、Smith Chart / IIP3 / QVCO 向量圖解、手寫解答陷阱勘誤與考前必背公式速查表。</p>
+          <div class="chapter-meta">
+            <span>考古/ 全部 PDF</span>
+            <span>20 題完整精解</span>
+          </div>
+        </a>
+      </div>
+
+      <h2>原教材對應與符號慣例</h2>
+      <div class="callout">
+        <div class="callout-title">全文統一符號與閱讀建議</div>
+        <ul>
+          <li><strong>相量慣例</strong>：預設採 <code>e<sup>jωt</sup></code>，電壓相量為<strong>峰值（Peak）</strong>，故平均功率含 <code>1/2</code> 係數（如 <code>P<sub>avs</sub> = |V<sub>S</sub>|<sup>2</sup> / (8R<sub>S</sub>)</code>）。</li>
+          <li><strong>參考阻抗</strong>：<code>Z<sub>0</sub></code> 預設為正實數（常見 50 Ω 或 75 Ω）；正規化阻抗 <code>z = Z/Z<sub>0</sub> = r + jx</code>，正規化導納 <code>y = Y/Y<sub>0</sub> = g + jb = 1/z</code>。</li>
+          <li><strong>頁碼標註</strong>：各章標註之「p.XX」對應原解密 PDF 檔案之實際頁序，方便隨時對照原投影片插圖與量測曲線。</li>
+          <li><strong>公式排版</strong>：本系列使用 KaTeX 即時排版數學公式（需連線載入 CDN 字型；離線時仍可閱讀原 LaTeX 語法）。每章皆支援直接按 <code>Ctrl+P</code> 列印或另存 PDF。</li>
+        </ul>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>章節</th>
+              <th>對應解密 PDF 檔案</th>
+              <th>頁數</th>
+              <th>核心學習目標</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="ch01_transceiver.html">Ch.1</a></td>
+              <td><code>RF Transceiver_slide_rev_6.1_unlocked.pdf</code></td>
+              <td>58</td>
+              <td>看懂收發機系統規格、架構取捨與鏡像／DC offset 物理成因</td>
+            </tr>
+            <tr>
+              <td><a href="ch02_transmission_line.html">Ch.2</a></td>
+              <td><code>Trans Line part-I-II_unlocked.pdf</code></td>
+              <td>23</td>
+              <td>掌握波動傳播、特性阻抗、駐波比與功率失配損耗</td>
+            </tr>
+            <tr>
+              <td><a href="ch03_smith_chart_sparam.html">Ch.3</a></td>
+              <td><code>Refection_Smith_unlocked.pdf</code></td>
+              <td>36</td>
+              <td>熟練 Smith Chart 讀圖、Z–Y 切換、Stub 與二埠 S 參數</td>
+            </tr>
+            <tr>
+              <td><a href="ch04_matching.html">Ch.4</a></td>
+              <td><code>Matching_unlocked.pdf</code></td>
+              <td>45</td>
+              <td>能手算與圖解 L/T/π 集總匹配、傳輸線匹配與 Q 值頻寬控制</td>
+            </tr>
+            <tr>
+              <td><a href="ch05_passive_ic.html">Ch.5</a></td>
+              <td><code>Inductor and Capacitor_unlocked.pdf</code></td>
+              <td>41</td>
+              <td>理解 CMOS 矽基板損耗機制、電感/變壓器建模與 Varactor 特性</td>
+            </tr>
+            <tr>
+              <td><a href="ch06_rf_amplifier.html">Ch.6</a></td>
+              <td><code>RF Amplifier_unlocked.pdf</code></td>
+              <td>54</td>
+              <td>獨立設計穩定、兼顧增益與雜訊圓的 RF/LNA 放大器與寬頻電路</td>
+            </tr>
+            <tr>
+              <td><a href="ch07_mixer.html">Ch.7</a></td>
+              <td><code>Mixer_unlocked.pdf</code></td>
+              <td>35</td>
+              <td>解析 Gilbert Cell 切換混頻、SSB/DSB 雜訊與諧波／低功耗混頻</td>
+            </tr>
+            <tr>
+              <td><a href="ch08_oscillators.html">Ch.8</a></td>
+              <td><code>Oscillators_unlocked.pdf</code></td>
+              <td>89</td>
+              <td>以 Leeson 與 Hajimiri ISF 觀點優化 VCO 相位雜訊、調頻與正交輸出</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

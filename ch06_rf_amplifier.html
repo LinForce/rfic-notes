@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.6 RF 電晶體放大器設計 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a class="active" href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">6.1 三種功率增益定義</a></li>
+        <li><a href="#s2">6.2 穩定度分析（穩定圓、k-Δ、μ）</a></li>
+        <li><a href="#s3">6.3 單向恆定增益圓與雙向 MAG</a></li>
+        <li><a href="#s4">6.4 雜訊係數與等雜訊圓</a></li>
+        <li><a href="#s5">6.5 非線性失真、動態範圍與多級串接</a></li>
+        <li><a href="#s6">6.6 寬頻放大器（平衡式與負回授）</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>RF Amplifier_unlocked.pdf</code><br>
+        共 54 頁
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.6 RF 電晶體放大器設計</h1>
+      <p class="subtitle">對應教材：<code>RF Amplifier_unlocked.pdf</code>（p.1–54）｜增益、無條件穩定度、雜訊匹配、非線性指標與寬頻架構</p>
+
+      <h2 id="s1">6.1 訊號流程與三種功率增益（p.3–12）</h2>
+      <p>利用射頻（RF）二埠網路之訊號流程圖可得實際輸入與輸出反射係數 $\Gamma_{\text{in}}$、$\Gamma_{\text{out}}$：</p>
+      <div class="math-block">
+        $$\Gamma_{\text{in}} = S_{11} + \frac{S_{12}S_{21}\Gamma_L}{1 - S_{22}\Gamma_L}, \qquad \Gamma_{\text{out}} = S_{22} + \frac{S_{12}S_{21}\Gamma_S}{1 - S_{11}\Gamma_S}$$
+      </div>
+      <p>其中 $S_{11}, S_{22}$ 為輸入與輸出埠之散射（$S$）反射參數，$S_{21}$ 為順向傳輸參數，$S_{12}$ 為反向傳輸（隔離）參數；$\Gamma_S$ 與 $\Gamma_L$ 分別為訊號源與負載之反射係數。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>增益定義</th>
+              <th>公式</th>
+              <th>物理意義與特性</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>轉換功率增益 $G_T$</strong><br>（Transducer Gain）</td>
+              <td>$$G_T = \frac{P_L}{P_{AVS}} = \frac{|S_{21}|^2 (1-|\Gamma_S|^2)(1-|\Gamma_L|^2)}{|1-\Gamma_S\Gamma_{\text{in}}|^2 |1-S_{22}\Gamma_L|^2}$$</td>
+              <td>最完整，同時反映輸入與輸出兩端的匹配品質</td>
+            </tr>
+            <tr>
+              <td><strong>可用功率增益 $G_A$</strong><br>（Available Gain）</td>
+              <td>$$G_A = \frac{P_{AVN}}{P_{AVS}} = \frac{|S_{21}|^2 (1-|\Gamma_S|^2)}{|1-S_{11}\Gamma_S|^2 (1-|\Gamma_{\text{out}}|^2)}$$</td>
+              <td>假設輸出端已共軛匹配（$\Gamma_L = \Gamma_{\text{out}}^*$），僅為 $\Gamma_S$ 之函數，常用於低雜訊放大器分析</td>
+            </tr>
+            <tr>
+              <td><strong>操作功率增益 $G_P$</strong><br>（Operating Gain）</td>
+              <td>$$G_P = \frac{P_L}{P_{\text{in}}} = \frac{|S_{21}|^2 (1-|\Gamma_L|^2)}{(1-|\Gamma_{\text{in}}|^2)|1-S_{22}\Gamma_L|^2}$$</td>
+              <td>不計輸入失配損耗，僅為 $\Gamma_L$ 之函數，常用於功率放大器設計</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>其中 $P_L$ 為傳遞至負載的功率，$P_{AVS}$ 為訊號源可用功率，$P_{AVN}$ 為網路輸出端可用功率，$P_{\text{in}}$ 為實際進入網路輸入端的功率，上標 $*$ 代表複數共軛（Complex Conjugate）。</p>
+      <p>當反向傳輸極小（$S_{12} \approx 0$）時可採<strong>單向近似（Unilateral Transducer Gain, $G_{TU}$）</strong>，將增益完美拆成輸入匹配增益 $G_S$、電晶體核心增益 $G_0$ 與輸出匹配增益 $G_L$ 三項相乘：</p>
+      <div class="math-block">
+        $$G_{TU} = \underbrace{\frac{1-|\Gamma_S|^2}{|1-S_{11}\Gamma_S|^2}}_{G_S} \cdot \underbrace{|S_{21}|^2}_{G_0} \cdot \underbrace{\frac{1-|\Gamma_L|^2}{|1-S_{22}\Gamma_L|^2}}_{G_L}$$
+      </div>
+
+      <h2 id="s2">6.2 穩定度分析與穩定化技術（p.13–24）</h2>
+      <p>放大器不振盪的充要條件是輸入與輸出端口呈現正實部阻抗，即 $|\Gamma_{\text{in}}| &lt; 1$ 且 $|\Gamma_{\text{out}}| &lt; 1$（同時被動源與負載滿足 $|\Gamma_S|&lt;1, |\Gamma_L|&lt;1$）。令 $S$ 參數矩陣行列式 $\Delta = S_{11}S_{22} - S_{12}S_{21}$：</p>
+      <h3>輸出與輸入穩定圓（Stability Circles, p.14–18）</h3>
+      <div class="math-block">
+        $$\text{輸出穩定圓（}\Gamma_L\text{平面）：}\quad C_{\text{out}} = \frac{(S_{22} - \Delta S_{11}^*)^*}{|S_{22}|^2 - |\Delta|^2}, \qquad r_{\text{out}} = \left|\frac{S_{12}S_{21}}{|S_{22}|^2 - |\Delta|^2}\right|$$
+        $$\text{輸入穩定圓（}\Gamma_S\text{平面）：}\quad C_{\text{in}} = \frac{(S_{11} - \Delta S_{22}^*)^*}{|S_{11}|^2 - |\Delta|^2}, \qquad r_{\text{in}} = \left|\frac{S_{12}S_{21}}{|S_{11}|^2 - |\Delta|^2}\right|$$
+      </div>
+      <p>其中 $C_{\text{out}}, r_{\text{out}}$ 分別為輸出穩定圓之圓心與半徑；$C_{\text{in}}, r_{\text{in}}$ 分別為輸入穩定圓之圓心與半徑。</p>
+      <ul>
+        <li><strong>穩定區原點判定法（p.16–17）</strong>：
+          <ul>
+            <li>在 $\Gamma_L$ 平面中令 $\Gamma_L = 0 \Rightarrow |\Gamma_{\text{in}}| = |S_{11}|$：若 $|S_{11}|&lt;1$，則原點屬<strong>穩定區</strong>；反之屬不穩定區。</li>
+            <li>在 $\Gamma_S$ 平面中令 $\Gamma_S = 0 \Rightarrow |\Gamma_{\text{out}}| = |S_{22}|$：若 $|S_{22}|&lt;1$，則原點屬<strong>穩定區</strong>；反之屬不穩定區。</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>無條件穩定判準（Unconditional Stability, p.19–21）</h3>
+      <p>若電晶體在任何被動源與負載下皆穩定（整個史密斯圖 Smith Chart 單位圓都在穩定區內），須滿足 Rollett 穩定因子 $k$ 與 $|\Delta|$ 條件，或等效之單一穩定因子 $\mu$ 判準：</p>
+      <div class="math-block">
+        $$\text{Rollett 判準：}\quad k = \frac{1 - |S_{11}|^2 - |S_{22}|^2 + |\Delta|^2}{2|S_{12}S_{21}|} &gt; 1 \quad \text{且} \quad |\Delta| &lt; 1$$
+        $$\mu\text{ 穩定因子（單一充要條件）：}\quad \mu = \frac{1 - |S_{11}|^2}{|S_{22} - \Delta S_{11}^*| + |S_{12}S_{21}|} &gt; 1$$
+      </div>
+      <p><strong>穩定化手法（p.22–24）</strong>：當 $k&lt;1$（條件穩定）時，可在埠端加串聯電阻或並聯電導使總實部阻抗為正。由於輸入與輸出具耦合性，通常穩定單一埠即足夠；<strong>實務上優先穩定輸出埠</strong>，因為在輸入埠加電阻會直接使雜訊係數（Noise Figure, NF）惡化！</p>
+
+      <h2 id="s3">6.3 單向恆定增益圓與雙向最大可用增益（p.25–31）</h2>
+      <ul>
+        <li><strong>單向最大增益與恆定增益圓（p.26–28）</strong>：在 $S_{12}=0$ 下，輸入或輸出匹配之單向最大增益為 $G_{i,\max} = \frac{1}{1-|S_{ii}|^2}$（$i=S,L$ 分別對應輸入與輸出埠，$ii=11,22$）。定義正規化增益 $g_i = G_i/G_{i,\max} \le 1$，恆定增益圓之圓心 $d_{gi}$（位於由原點指向 $S_{ii}^*$ 之直線上）與半徑 $r_{gi}$ 為：
+          $$d_{gi} = \frac{g_i S_{ii}^*}{1 - |S_{ii}|^2(1 - g_i)}, \qquad r_{gi} = \frac{\sqrt{1-g_i}(1-|S_{ii}|^2)}{1 - |S_{ii}|^2(1-g_i)}$$
+        </li>
+        <li><strong>雙向同時共軛匹配與最大可用增益（Maximum Available Gain, MAG，p.29–30）</strong>：僅在無條件穩定（$k&gt;1, |\Delta|&lt;1$）時存在同時共軛匹配（$\Gamma_S = \Gamma_{\text{in}}^*, \Gamma_L = \Gamma_{\text{out}}^*$），此時 $G_T = G_A = G_P = \text{MAG}$（即最大可用功率增益 $G_{A,\max}$）：
+          $$\text{MAG} = G_{A,\max} = \left|\frac{S_{21}}{S_{12}}\right|\left(k - \sqrt{k^2 - 1}\right)$$
+          （當 $k \le 1$ 時改以最大穩定增益 Maximum Stable Gain，$\text{MSG} = |S_{21}/S_{12}|$ 作為參考上限。）
+        </li>
+      </ul>
+
+      <h2 id="s4">6.4 雜訊係數與等雜訊圓（p.32–38）</h2>
+      <p>二埠網路雜訊因子 $F$（雜訊係數 $\text{NF} = 10\log_{10}F$）隨訊號源反射係數 $\Gamma_S$ 變化，在最佳雜訊源反射係數 $\Gamma_S = \Gamma_{\text{opt}}$ 時達到最小雜訊因子 $F_{\min}$：</p>
+      <div class="math-block">
+        $$F = F_{\min} + \frac{4 R_n}{Z_0}\frac{|\Gamma_S - \Gamma_{\text{opt}}|^2}{(1 - |\Gamma_S|^2)|1 + \Gamma_{\text{opt}}|^2}$$
+      </div>
+      <p>其中 $R_n$ 為等效雜訊電阻（數值越大代表 $F$ 對源阻抗偏離 $\Gamma_{\text{opt}}$ 越敏感），$Z_0$ 為系統參考特性阻抗（通常為 $50\,\Omega$）。</p>
+      <p>固定目標雜訊因子 $F = F_k$，定義雜訊圓參數 $Q_k = \dfrac{F_k - F_{\min}}{4 R_n / Z_0}|1 + \Gamma_{\text{opt}}|^2$，可得 $\Gamma_S$ 平面上<strong>等雜訊圓（Constant Noise Circle, p.36–37）</strong>之圓心 $d_{Fk}$ 與半徑 $r_{Fk}$：</p>
+      <div class="math-block">
+        $$d_{Fk} = \frac{\Gamma_{\text{opt}}}{1 + Q_k}, \qquad r_{Fk} = \frac{\sqrt{Q_k^2 + Q_k(1 - |\Gamma_{\text{opt}}|^2)}}{1 + Q_k}$$
+      </div>
+      <div class="callout">
+        <div class="callout-title">低雜訊放大器（Low-Noise Amplifier, LNA）設計核心：增益與雜訊的折衷（p.38）</div>
+        <p>最佳雜訊點 $\Gamma_{\text{opt}}$ 通常<strong>不等於</strong>最大增益匹配點 $S_{11}^*$！設計師會將輸入恆定增益圓與等雜訊圓疊畫在同一張 Smith Chart 上，挑選兩圓相切點作為 $\Gamma_S$，在可接受的 NF 下換取最高增益（或透過源極電感退化將 $\Gamma_{\text{opt}}$ 拉近 $S_{11}^*$）。</p>
+      </div>
+
+      <h2 id="s5">6.5 非線性失真、動態範圍與多級串接（p.39–43）</h2>
+      <ul>
+        <li><strong>$P_{1\text{dB}}$（1 dB 增益壓縮點）</strong>：小訊號增益因飽和下降 1 dB 時的輸入或輸出功率。</li>
+        <li><strong>三階交互調變失真（IMD3）與三階截點（IP3）（p.40–41）</strong>：輸入雙音頻率 $f_1, f_2$ 產生落於帶內的三階交互調變產物 $2f_1-f_2$ 與 $2f_2-f_1$（斜率為 3:1，基頻為 1:1），兩延長線交點即三階截點（輸入端記為 IIP3、輸出端記為 OIP3），且一般近似 $\text{IP}_3 \approx P_{1\text{dB}} + 9.6\text{ dB}$。</li>
+        <li><strong>動態範圍（p.42）</strong>：輸出雜訊功率 $P_{n,\text{out}} = k T B G F$（其中 $k$ 為波茲曼常數 $1.38\times 10^{-23}\text{ J/K}$、$T$ 為絕對溫度、$B$ 為系統頻寬、$G$ 為功率增益），最小可偵測輸出功率 $P_{\text{out,mds}} = P_{n,\text{out}} + X\text{ dB}$（$X\text{ dB}$ 為最低訊噪比門檻，常取 $X=3\text{ dB}$），則線性動態範圍 $d_R = P_{\text{out,1dB}} - P_{\text{out,mds}}$（$P_{\text{out,1dB}}$ 為輸出 1 dB 壓縮點），無雜散動態範圍（SFDR）$d_f = \frac{2}{3}(\text{OIP}_3 - P_{\text{out,mds}})$。</li>
+        <li><strong>多級串接公式（Friis 公式與串接 IIP3，p.43）</strong>：
+          $$F_{\text{total}} = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1 G_2} + \cdots$$
+          $$\frac{1}{\text{IIP}_{3,\text{total}}} = \frac{1}{\text{IIP}_{3,1}} + \frac{G_1}{\text{IIP}_{3,2}} + \frac{G_1 G_2}{\text{IIP}_{3,3}} + \cdots$$
+          <p>其中 $F_{\text{total}}, \text{IIP}_{3,\text{total}}$ 為整體串接後之雜訊因子與輸入三階截點，$F_i, G_i, \text{IIP}_{3,i}$ 分別為第 $i$ 級的線性倍率雜訊因子、功率增益與輸入三階截點。物理啟示：<strong>第一級（LNA）主導整體雜訊係數</strong>（需低 $F_1$、高 $G_1$）；<strong>後級（混頻器 Mixer／可變增益放大器 VGA）主導整體線性度</strong>（因前級增益把訊號放大了）。</p>
+        </li>
+      </ul>
+
+      <h2 id="s6">6.6 寬頻放大器架構（p.44–54）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>架構</th>
+              <th>核心原理與關鍵特性</th>
+              <th>優缺點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>平衡放大器（Balanced Amplifier）</strong><br>（p.45–50）</td>
+              <td>兩顆相同放大器 $A, B$ 夾在兩個 $90^\circ$ 正交混合耦合器（Quadrature Hybrid，或 Lange Coupler）之間：<br>$S_{11} = \frac{1}{2}(S_{11A}-S_{11B}) \approx 0$、$S_{21} = \frac{-j}{2}(S_{21A}+S_{21B})$、$S_{22} \approx 0$（$S_{11A,B}, S_{21A,B}$ 分別為放大器 $A, B$ 的輸入反射與順向傳輸參數，$j=\sqrt{-1}$ 為虛數單位）。<br>（教材亦介紹三埠威爾金森功率分配器 Wilkinson Divider 與 $180^\circ$ 環形耦合器 Rat-Race Coupler 之 S 矩陣。）</td>
+              <td><strong>優點</strong>：反射波於隔離埠吸收，擁有極佳寬頻輸入/輸出匹配與 3 dB 更高輸出功率；單顆壞掉仍可降級運作。<br><strong>缺點</strong>：面積大、功耗倍增、頻寬受限於耦合器。</td>
+            </tr>
+            <tr>
+              <td><strong>負回授放大器（Negative Feedback）</strong><br>（p.51–54）</td>
+              <td>採用串並聯負回授電阻（$R_1, R_2$），透過混合參數（$h$ 參數）轉 $S$ 參數分析，使寬頻內增益平坦且輸入/輸出電壓駐波比（VSWR）低（當 $R_1 R_2 = Z_0^2$ 時可達極佳雙埠匹配）。</td>
+              <td><strong>優點</strong>：面積小、超寬頻平坦增益、對製程變異不敏感。<br><strong>缺點</strong>：犧牲功率增益並因回授電阻提高雜訊係數。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能區分 $G_T, G_A, G_P$ 與單向近似 $G_{TU}$ 的適用場合。</li>
+        <li>能計算穩定圓圓心／半徑、用 $|S_{11}|, |S_{22}|$ 判定原點是否穩定，並計算 $k, |\Delta|, \mu$。</li>
+        <li>了解為何優先在輸出埠加電阻穩定化，以及 LNA 如何在等增益圓與等雜訊圓之間取捨。</li>
+        <li>能熟練套用多級串接 Friis 雜訊公式與串接 IIP3 公式（注意必須轉為線性倍率計算！）。</li>
+        <li>能解釋 $90^\circ$ Hybrid 平衡放大器為何能將兩顆不匹配放大器的輸入反射完全抵消。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="ch05_passive_ic.html">← 上一章：Ch.5 片上被動元件</a>
+        <a href="ch07_mixer.html">下一章：Ch.7 混頻器設計 →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

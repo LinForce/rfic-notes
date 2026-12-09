@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch.7 混頻器（Mixers）設計 · RFIC 教學講義</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">RFIC 射頻積體電路設計 · 教學講義</a>
+    <nav class="topbar-nav">
+      <a href="index.html">總覽</a>
+      <a href="ch01_transceiver.html">Ch.1 收發機</a>
+      <a href="ch02_transmission_line.html">Ch.2 傳輸線</a>
+      <a href="ch03_smith_chart_sparam.html">Ch.3 Smith/S參數</a>
+      <a href="ch04_matching.html">Ch.4 阻抗匹配</a>
+      <a href="ch05_passive_ic.html">Ch.5 被動元件</a>
+      <a href="ch06_rf_amplifier.html">Ch.6 放大器</a>
+      <a class="active" href="ch07_mixer.html">Ch.7 混頻器</a>
+      <a href="ch08_oscillators.html">Ch.8 振盪器</a>
+      <a href="past_exams.html">考古題精解</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>本章目錄</h3>
+      <ul>
+        <li><a href="#s1">7.1 混頻器功能與關鍵規格</a></li>
+        <li><a href="#s2">7.2 SSB vs DSB 雜訊係數</a></li>
+        <li><a href="#s3">7.3 單平衡、雙平衡與主／被動比較</a></li>
+        <li><a href="#s4">7.4 雙平衡混頻器切換函數與 Gilbert Cell</a></li>
+        <li><a href="#s5">7.5 被動混頻器與變壓器耦合拓樸</a></li>
+        <li><a href="#s6">7.6 主動偶次諧波混頻器（EHM）</a></li>
+        <li><a href="#s7">7.7 Current Bleeding 與 Current Reuse</a></li>
+        <li><a href="#checklist">考前檢核清單</a></li>
+      </ul>
+      <div class="meta-box">
+        <strong>原始教材</strong><br>
+        <code>Mixer_unlocked.pdf</code><br>
+        共 35 頁
+      </div>
+    </aside>
+
+    <main>
+      <h1>Ch.7 混頻器（Mixers）設計</h1>
+      <p class="subtitle">對應教材：<code>Mixer_unlocked.pdf</code>（p.1–35）｜頻率轉換原理、Gilbert Cell、SSB/DSB 雜訊、諧波混頻與低功耗改良技術</p>
+
+      <h2 id="s1">7.1 混頻器三埠功能與關鍵規格（p.2–7）</h2>
+      <p>混頻器藉由將輸入訊號與本地振盪器（Local Oscillator, LO）相乘來完成頻率轉換（升頻或降頻），包含三個埠：<strong>射頻（RF）埠、本地振盪（LO）埠與中頻（Intermediate Frequency, IF）埠</strong>。典型主動混頻器規格參考（p.3）：轉換增益（Conversion Gain）$\approx 10\text{ dB}$、雜訊係數（Noise Figure, $\text{NF}$）$\approx 10\text{ dB}$、輸入三階截點（Input Third-Order Intercept Point, $\text{IIP}_3$）$\approx -5\text{ dBm}$（相對 1 mW 的分貝功率單位）、埠間隔離度（Port Isolation）$\approx 20\text{ dB}$、輸入阻抗 $50\,\Omega$（超外差）。</p>
+      <ul>
+        <li><strong>轉換增益（Conversion Gain, CG）</strong>：降頻時為 IF 輸出功率（或電壓）與 RF 輸入功率（或電壓）之比。</li>
+        <li><strong>埠間隔離度（Port-to-Port Isolation, p.7）</strong>：
+          <ul>
+            <li><strong>LO–RF 隔離</strong>：防止強 LO 洩漏到低雜訊放大器（LNA）／天線造成輻射或零中頻（Zero-IF）架構的自混頻直流偏移（DC Offset）。</li>
+            <li><strong>LO–IF 隔離</strong>：防止強 LO 進入後級 IF 放大器導致飽和。</li>
+            <li><strong>RF–IF 隔離</strong>：防止 RF 訊號直接穿通至 IF 輸出端。</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h2 id="s2">7.2 SSB 與 DSB 雜訊係數的物理差異（p.5–6）</h2>
+      <div class="callout pitfall">
+        <div class="callout-title">必考觀念：為何「完全無雜訊」的混頻器，SSB NF 竟高達 3 dB？</div>
+        <ul>
+          <li><strong>單邊帶雜訊係數（Single-Sideband Noise Figure, SSB NF，用於超外差架構）</strong>：訊號僅存在於單一邊帶（RF 頻帶），但輸入端熱雜訊同時存在於 RF 與鏡像（Image）兩個邊帶！兩邊帶的雜訊都會被混頻器折疊進同一個 IF 頻帶，使輸出雜訊功率加倍、輸出訊噪比（Signal-to-Noise Ratio, SNR）減半，因此<strong>理想無雜訊混頻器的 $\text{NF}_{\text{SSB}} = 3\text{ dB}$</strong>。</li>
+          <li><strong>雙邊帶雜訊係數（Double-Sideband Noise Figure, DSB NF，用於零中頻 Zero-IF 架構）</strong>：訊號與雜訊皆對稱分布於 LO 兩側（上下邊帶皆含有效資訊），混頻折疊後訊號與雜訊等比例相加，輸出 SNR 不變，故<strong>理想無雜訊混頻器的 $\text{NF}_{\text{DSB}} = 0\text{ dB}$</strong>。實務上常有 $\text{NF}_{\text{SSB}} \approx \text{NF}_{\text{DSB}} + 3\text{ dB}$。</li>
+        </ul>
+      </div>
+
+      <h2 id="s3">7.3 單平衡 vs 雙平衡、主動 vs 被動混頻器（p.8–11）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較維度</th>
+              <th>單平衡（Single-Balanced）</th>
+              <th>雙平衡（Double-Balanced）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>輸入型式</td>
+              <td>差動 LO + 單端 RF（或反之）</td>
+              <td>差動 LO + 差動 RF</td>
+            </tr>
+            <tr>
+              <td>埠間隔離與雜散抑制</td>
+              <td>僅抑制其中一路（LO 或 RF）直接饋通；<strong>LO–IF 易有較大洩漏</strong></td>
+              <td><strong>同時抑制 LO 與 RF 饋通</strong>、消除所有偶次諧波混頻產物、全埠隔離佳、線性度較高</td>
+            </tr>
+            <tr>
+              <td>代價</td>
+              <td>電路較簡單、雜訊通常略低於雙平衡</td>
+              <td>需較高 LO 驅動準位、電路複雜度與面積較高</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>被動混頻器（Passive Mixer, p.10–11）</strong>：以二極體或無直流偏壓的互補式金氧半（CMOS）開關構成；不消耗直流功率、<strong>線性度（IIP3）極高、速度快、幾乎無閃爍雜訊（$1/f$ 雜訊）</strong>；但沒有轉換增益（反而有轉換損耗 Conversion Loss），無法抑制後級雜訊，且埠隔離較具挑戰。</li>
+        <li><strong>主動混頻器（Active Mixer, p.10–11）</strong>：以電晶體跨導級＋切換級構成；<strong>提供轉換增益以壓低後級（中頻 IF／基頻 BB）雜訊貢獻</strong>、對 LO 驅動功率要求較低；代價是消耗直流（DC）功率、線性度受電壓餘裕（Headroom）限制，且切換對會貢獻顯著 $1/f$ 雜訊。</li>
+      </ul>
+
+      <h2 id="s4">7.4 雙平衡切換混頻分析與 Gilbert Cell（p.12–20）</h2>
+      <p>主動雙平衡混頻器（經典即 <strong>Gilbert Cell</strong>）由下層<strong>跨導級（Transconductance Stage, $g_m$）</strong>將差動 RF 電壓轉成電流，再經由上層四顆電晶體組成的<strong>LO 電流切換對（Switching Quad）</strong>交替反相導向負載電阻 $R_L$：</p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 640 245" xmlns="http://www.w3.org/2000/svg">
+          <!-- VDD rail -->
+          <line x1="160" y1="22" x2="480" y2="22" stroke="#0f3557" stroke-width="2.5"/>
+          <text x="320" y="15" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f3557">VDD</text>
+          <!-- Load RL -->
+          <rect x="210" y="34" width="44" height="24" rx="4" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.8"/>
+          <text x="232" y="51" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f3557">R_L</text>
+          <line x1="232" y1="22" x2="232" y2="34" stroke="#0f3557" stroke-width="2"/>
+          <line x1="232" y1="58" x2="232" y2="90" stroke="#0f3557" stroke-width="2"/>
+
+          <rect x="386" y="34" width="44" height="24" rx="4" fill="#eaf1f8" stroke="#0f3557" stroke-width="1.8"/>
+          <text x="408" y="51" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f3557">R_L</text>
+          <line x1="408" y1="22" x2="408" y2="34" stroke="#0f3557" stroke-width="2"/>
+          <line x1="408" y1="58" x2="408" y2="90" stroke="#0f3557" stroke-width="2"/>
+
+          <!-- IF outputs -->
+          <circle cx="232" cy="74" r="4" fill="#dc2626"/>
+          <line x1="232" y1="74" x2="145" y2="74" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="138" y="78" text-anchor="end" font-size="12.5" font-weight="bold" fill="#dc2626">V_IF+</text>
+          <circle cx="408" cy="74" r="4" fill="#dc2626"/>
+          <line x1="408" y1="74" x2="495" y2="74" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="502" y="78" text-anchor="start" font-size="12.5" font-weight="bold" fill="#dc2626">V_IF−</text>
+
+          <!-- Switching Quad box -->
+          <rect x="180" y="90" width="280" height="54" rx="8" fill="#e6f6f4" stroke="#0d9488" stroke-width="2"/>
+          <text x="320" y="114" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f766e">LO Switching Quad (M3–M6)</text>
+          <text x="320" y="133" text-anchor="middle" font-size="12" fill="#0f766e">乘上 50% 方波切換函數 T(t) ∈ {+1, −1}</text>
+          <text x="52" y="121" font-size="12.5" font-weight="bold" fill="#0d9488">LO+ / LO− →</text>
+
+          <!-- Connections to gm stage -->
+          <line x1="245" y1="144" x2="245" y2="164" stroke="#0f3557" stroke-width="2"/>
+          <line x1="395" y1="144" x2="395" y2="164" stroke="#0f3557" stroke-width="2"/>
+
+          <!-- gm stage box -->
+          <rect x="180" y="164" width="280" height="46" rx="8" fill="#f0f6fc" stroke="#1e5b8c" stroke-width="2"/>
+          <text x="320" y="185" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e5b8c">RF 差動跨導級 (+g_m / −g_m, M1–M2)</text>
+          <text x="320" y="202" text-anchor="middle" font-size="12" fill="#1e5b8c">I_RF = g_m · V_RF cos(ω_RF t)</text>
+          <text x="52" y="191" font-size="12.5" font-weight="bold" fill="#1e5b8c">RF+ / RF− →</text>
+
+          <!-- Tail current source -->
+          <line x1="320" y1="210" x2="320" y2="236" stroke="#0f3557" stroke-width="2"/>
+          <text x="332" y="232" font-size="12" fill="#334155">I_bias → GND</text>
+        </svg>
+        <div class="figure-caption">圖 7.1：Gilbert Cell 主動雙平衡混頻器功能方塊圖（教材 p.12, 17–20）。</div>
+      </div>
+
+      <p>若 LO 為理想 50% 工作週期方波，切換函數 $T(t) \in \{+1, -1\}$ 之傅立葉級數<strong>僅含奇次諧波</strong>（p.13–16）：</p>
+      <div class="math-block">
+        $$T(t) = \frac{4}{\pi}\left[\sin(\omega_{\text{LO}}t) + \frac{1}{3}\sin(3\omega_{\text{LO}}t) + \frac{1}{5}\sin(5\omega_{\text{LO}}t) + \cdots\right]$$
+        $$V_{\text{IF}}(t) = g_m R_L \, T(t) \, V_{\text{RF}}\cos(\omega_{\text{RF}}t) \;\Longrightarrow\; \text{電壓轉換增益 } A_v = \frac{2}{\pi} g_m R_L$$
+      </div>
+      <p>其中 $\omega_{\text{LO}}$ 與 $\omega_{\text{RF}}$ 分別為 LO 與 RF 訊號角頻率，$t$ 為時間，$V_{\text{RF}}$ 為輸入 RF 電壓振幅，$V_{\text{IF}}(t)$ 為輸出中頻電壓。由此可見：理想雙平衡切換混頻的電壓增益較單純放大器多出 $\frac{2}{\pi}$（約 $-3.92\text{ dB}$）係數，且<strong>所有偶次 LO 諧波混頻雜散皆被完全抑制</strong>。</p>
+
+      <h2 id="s5">7.5 被動混頻器與變壓器耦合拓樸（p.21–25）</h2>
+      <ul>
+        <li><strong>變壓器耦合混頻器（p.21）</strong>：利用片上變壓器同時完成單端轉差動（平衡－不平衡轉換器 Balun）與阻抗匹配，並省去堆疊電晶體所佔用的直流電壓餘裕，適合低電壓應用。</li>
+        <li><strong>雙平衡二極體環形混頻器（Diode Ring Mixer, p.22）</strong>：微波模組經典被動架構，四顆二極體由兩個 Balun 驅動，高線性度、寬頻且免 DC 電源。</li>
+        <li><strong>雙平衡被動 CMOS 混頻器（p.23–24）</strong>：以四顆操作於線性／截止區的金氧半場效電晶體（MOSFET）構成電阻式開關橋，具備極低 $1/f$ 雜訊與高 IIP3，廣泛用於現代 Zero-IF 接收機。</li>
+      </ul>
+
+      <h2 id="s6">7.6 主動偶次諧波混頻器（Active EHM）與諧波混頻（p.26–31）</h2>
+      <p>在直接降頻（Zero-IF）或毫米波系統中，為避免 $\omega_{\text{LO}} = \omega_{\text{RF}}$ 造成嚴重 LO 自混頻與 DC Offset，可採用<strong>偶次諧波混頻器（Even-Harmonic Mixer, EHM）</strong>，令 LO 頻率僅為 RF 頻率的一半（中頻角頻率 $\omega_{\text{IF}} = |\omega_{\text{RF}} - 2\omega_{\text{LO}}|$）：</p>
+      <ul>
+        <li><strong>四相切換式 Active EHM（p.26–29）</strong>：利用四相正交 LO（$0^\circ, 90^\circ, 180^\circ, 270^\circ$）控制兩組堆疊開關，使每一個 LO 週期內 RF 電流翻轉<strong>兩次</strong>，其偶次諧波等效切換函數 $\Lambda(2\omega_{\text{LO}}t)$ 之傅立葉展開變為：
+          $$\Lambda(2\omega_{\text{LO}}t) = \frac{2}{\pi}\sin(2\omega_{\text{LO}}t) + \frac{2}{3\pi}\sin(6\omega_{\text{LO}}t) + \cdots$$
+          基頻 $\omega_{\text{LO}}$ 成分完全抵消，成功以半頻 LO 實現降頻，大幅減輕高頻壓控振盪器（VCO）設計負擔與 LO 自混頻問題！
+        </li>
+        <li><strong>反並聯二極體對（Antiparallel Diode Pair, p.31）</strong>：其電流-電壓曲線具奇對稱性，導通電導為偶函數，天然只與偶次 LO 諧波（$f_{\text{RF}} \pm 2n f_{\text{LO}}$，其中 $f_{\text{RF}}, f_{\text{LO}}$ 為 RF 與 LO 頻率，$n$ 為正整數）混頻，常見於毫米波次諧波混頻器。</li>
+      </ul>
+
+      <h2 id="s7">7.7 進階效能改良：Current Bleeding 與 Current Reuse（p.32–35）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>技術名稱</th>
+              <th>解決的瓶頸</th>
+              <th>電路作法與優點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Current Bleeding（電流分流，p.32）</strong></td>
+              <td>Gilbert Cell 中若提高尾偏壓電流 $I_{\text{bias}}$ 以增加跨導 $g_m$，會使流過 $R_L$ 的壓降過大，導致 Headroom 不足、$R_L$ 被迫縮小，且切換對過大電流增加 $1/f$ 雜訊</td>
+              <td>在跨導級與切換對之間加入 P 型金氧半電晶體（pMOS）分流電流源（Bleeding Current），讓大電流專供跨導級取得高 $g_m$，而僅讓小電流流過切換對與 $R_L$ $\Rightarrow$ <strong>同時提升轉換增益、線性度並降低 $1/f$ 雜訊</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Current Reuse（電流共用，p.33–35）</strong></td>
+              <td>傳統 N 型金氧半電晶體（NMOS）跨導級在固定功耗下 $g_m$ 受限</td>
+              <td>利用互補式 <strong>NMOS + PMOS 疊接（Inverter-like）跨導級</strong>共用同一份偏壓電流，使總跨導變為 NMOS 與 PMOS 跨導之和 $g_{m,n} + g_{m,p}$，在相同直流功耗下大幅提升轉換增益與壓低雜訊</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="checklist">本章考前檢核清單</h2>
+      <ul class="checklist">
+        <li>能清楚解釋為何理想無雜訊混頻器的 $\text{NF}_{\text{SSB}} = 3\text{ dB}$ 而 $\text{NF}_{\text{DSB}} = 0\text{ dB}$。</li>
+        <li>能推導理想雙平衡混頻器 50% 方波切換的電壓轉換增益 $A_v = \frac{2}{\pi} g_m R_L$ 與偶次諧波抑制原理。</li>
+        <li>能比較 Single-Balanced vs Double-Balanced 與 Active vs Passive 混頻器的優缺點。</li>
+        <li>理解 Active EHM 如何用四相 LO 產生 $2\omega_{\text{LO}}$ 切換頻率以解決 Zero-IF 自混頻問題。</li>
+        <li>能說明 Current Bleeding 與 Current Reuse 各自改善了 Gilbert Cell 的哪些指標。</li>
+      </ul>
+
+      <nav class="chapter-footer">
+        <a href="ch06_rf_amplifier.html">← 上一章：Ch.6 RF 電晶體放大器</a>
+        <a href="ch08_oscillators.html">下一章：Ch.8 振盪器（Oscillator / VCO）設計 →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>
