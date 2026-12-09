@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RFIC 射頻積體電路整理筆記：電路、系統、製程與量測。">
+  <title>RFIC 整理筆記</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #596579;
+      --paper: #f5f7fb;
+      --card: #fff;
+      --accent: #2457c5;
+      --line: #e0e6f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: var(--accent); }
+    .hero {
+      padding: 4rem max(1.25rem, calc((100% - 960px) / 2));
+      background: #14264b;
+      color: #fff;
+    }
+    .hero p { max-width: 650px; color: #d3def5; }
+    .eyebrow { color: #9db9ff; font-size: .85rem; font-weight: 700; letter-spacing: .12em; }
+    h1 { margin: .4rem 0; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.15; }
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    .intro { margin-bottom: 2rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .card {
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    .card h3 { margin: 0 0 .4rem; }
+    .card p { margin: 0 0 .8rem; color: var(--muted); }
+    .status { color: var(--muted); font-size: .85rem; }
+    footer { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="eyebrow">RADIO-FREQUENCY INTEGRATED CIRCUITS</div>
+    <h1>RFIC 整理筆記</h1>
+    <p>集中整理射頻積體電路的核心觀念、常見電路架構、設計取捨與量測方法。各主題可逐步擴寫成獨立的 HTML 筆記。</p>
+  </header>
+  <main>
+    <p class="intro">從基本觀念開始，持續補上公式推導、電路圖、模擬結果與參考資料。</p>
+    <section aria-labelledby="topics-title">
+      <h2 id="topics-title">主題索引</h2>
+      <div class="grid">
+        <article class="card" id="fundamentals">
+          <h3>基礎與系統</h3>
+          <p>分貝、阻抗匹配、雜訊、線性度、S 參數與收發機架構。</p>
+          <span class="status">整理中：基本指標與 Friis 公式</span>
+        </article>
+        <article class="card" id="lna">
+          <h3>低雜訊放大器（LNA）</h3>
+          <p>輸入匹配、雜訊匹配、增益、穩定度與功耗取捨。</p>
+          <span class="status">待整理</span>
+        </article>
+        <article class="card" id="mixer">
+          <h3>混頻器與頻率轉換</h3>
+          <p>轉換增益、LO/RF 隔離、鏡像頻率與諧波響應。</p>
+          <span class="status">待整理</span>
+        </article>
+        <article class="card" id="pa">
+          <h3>功率放大器（PA）</h3>
+          <p>操作類別、輸出功率、效率、功率回退與線性化。</p>
+          <span class="status">待整理</span>
+        </article>
+        <article class="card" id="oscillator">
+          <h3>振盪器與 PLL</h3>
+          <p>LC 振盪器、相位雜訊、頻率合成與鎖相迴路。</p>
+          <span class="status">待整理</span>
+        </article>
+        <article class="card" id="layout">
+          <h3>製程、佈局與封裝</h3>
+          <p>被動元件、寄生效應、EM 模擬、ESD 與封裝影響。</p>
+          <span class="status">待整理</span>
+        </article>
+        <article class="card" id="measurement">
+          <h3>模擬與量測</h3>
+          <p>測試平台、校正、網路分析儀、雜訊指數與功率量測。</p>
+          <span class="status">待整理</span>
+        </article>
+        <article class="card" id="references">
+          <h3>參考資料</h3>
+          <p>教科書、論文、課程與值得回看的設計案例。</p>
+          <span class="status">待整理</span>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer>RFIC 筆記庫 · 持續更新中</footer>
+</body>
+</html>
