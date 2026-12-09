@@ -21,6 +21,11 @@
   box-sizing: border-box;
 }
 
+img {
+  max-width: 100%;
+  height: auto;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -299,6 +304,7 @@ tbody tr:nth-child(even) {
   border: 1px solid var(--border);
   border-radius: 10px;
   text-align: center;
+  overflow: hidden;
 }
 
 .figure-box svg {
@@ -308,7 +314,10 @@ tbody tr:nth-child(even) {
 
 .figure-box img {
   max-width: 100%;
+  width: auto;
   height: auto;
+  max-height: 560px;
+  object-fit: contain;
   border-radius: 6px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
