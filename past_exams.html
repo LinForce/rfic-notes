@@ -64,6 +64,39 @@
       margin: 10px 0 16px;
       font-size: 15.5px;
     }
+    .q-zh {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      color: #1e3a5f;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    .q-zh strong.zh-label {
+      color: #0d9488;
+    }
+    .q-orig-img {
+      margin: 12px 0 18px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid #d5e0ec;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 53, 87, 0.04);
+    }
+    .q-orig-img img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+    .q-orig-img figcaption {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
     .ans-box {
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
@@ -227,7 +260,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>Compute the intrinsic impedance, phase velocity, and wavelength of an EM wave in a printed circuit board whose relative dielectric constant is 4.6. Assume the frequency is 1 GHz. ($\mu_0 = 4\pi \times 10^{-7}\text{ H/m}$, $\varepsilon_0 = 8.85 \times 10^{-12}\text{ F/m}$).
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>請計算電磁波在相對介電常數 $\varepsilon_r = 4.6$ 的印刷電路板（PCB）中的<strong>本質阻抗（intrinsic impedance）</strong>、<strong>相速度（phase velocity）</strong>與<strong>波長（wavelength）</strong>。假設操作頻率為 $1\text{ GHz}$（已知 $\mu_0 = 4\pi \times 10^{-7}\text{ H/m}$、$\varepsilon_0 = 8.85 \times 10^{-12}\text{ F/m}$）。（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q1.png" alt="2009 期中考 Q1 原始試卷題目（rfic2009考古.pdf p.1）" loading="lazy">
+          <figcaption>2009 期中考 Q1 原始試卷題目（rfic2009考古.pdf p.1）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（假設非磁性基板 $\mu_r = 1$）：</strong><br>
           本質阻抗 $\eta \approx \mathbf{175.7\,\Omega}$；相速 $v_p \approx \mathbf{1.40 \times 10^8\text{ m/s}}$；波長 $\lambda \approx \mathbf{0.140\text{ m}}$（$14.0\text{ cm}$）。
@@ -268,7 +306,12 @@
         <div class="q-prompt">
           <strong>原題：</strong>The following terminated lossless transmission line has the intrinsic impedance $Z_0$. Please find the reflection coefficients at $z = 0$ and $z = -L$. (12%) What is the impedance $Z_{\text{in}}$ at $z = -L$? (8%)<br>
           （附圖：負載 $Z_L$ 位於 $z=0$，輸入端 $Z_{\text{in}}$ 位於 $z=-L$，$+z$ 軸朝右指向負載。）
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>下圖為一段端接負載 $Z_L$ 且特性阻抗為 $Z_0$ 的無損傳輸線（負載端位於 $z=0$、輸入端位於 $z=-L$）。請推導並求出 $z=0$ 與 $z=-L$ 處的<strong>反射係數（reflection coefficients）</strong>（12%），並求 $z=-L$ 處看入的<strong>輸入阻抗 $Z_{\text{in}}$</strong>（8%）。</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q2.png" alt="2009 期中考 Q2 原始試卷題目與傳輸線示意圖（rfic2009考古.pdf p.1）" loading="lazy">
+          <figcaption>2009 期中考 Q2 原始試卷題目與傳輸線示意圖（rfic2009考古.pdf p.1）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案：</strong><br>
           $$\Gamma(0) = \Gamma_0 = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad \Gamma(-L) = \Gamma_0 e^{-j2\beta L} = \frac{Z_L - Z_0}{Z_L + Z_0} e^{-j2\beta L}$$
@@ -311,7 +354,12 @@
         <div class="q-prompt">
           <strong>原題：</strong>Please find the scattering parameters of the shunt-connected capacitor at frequency $\omega$（角頻率 $\omega = 2\pi f$）.<br>
           （附圖：Port 1 與 Port 2 之間並聯一顆電容 $C$ 至地。）
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>如下圖所示，在雙埠網路中並聯一顆電容 $C$ 至地（埠 1 電壓 $V_1$、埠 2 電壓 $V_2$），請推導此<strong>並聯電容二埠網路</strong>在角頻率 $\omega$ 下的<strong>散射參數（S-parameters）矩陣</strong>。（配分 20%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q3.png" alt="2009 期中考 Q3 原始試卷題目與並聯電容電路圖（rfic2009考古.pdf p.2）" loading="lazy">
+          <figcaption>2009 期中考 Q3 原始試卷題目與並聯電容電路圖（rfic2009考古.pdf p.2）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（設埠參考阻抗為 $Z_0$；$S_{11}, S_{22}$ 為埠 1、埠 2 反射係數，$S_{21}, S_{12}$ 為正向傳輸增益與反向隔離度）：</strong>
           $$[S] = \begin{bmatrix} S_{11} & S_{12} \\ S_{21} & S_{22} \end{bmatrix} = \begin{bmatrix} \dfrac{-j\omega C Z_0}{2 + j\omega C Z_0} & \dfrac{2}{2 + j\omega C Z_0} \\[10pt] \dfrac{2}{2 + j\omega C Z_0} & \dfrac{-j\omega C Z_0}{2 + j\omega C Z_0} \end{bmatrix}$$
@@ -363,7 +411,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>An RF source consists of a sine wave of peak amplitude 0.25 V in series with 75 ohm. What is the available power from this source in dBm?
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>一個射頻（RF）訊號源由峰值振幅為 $0.25\text{ V}$ 的正弦波電壓源串聯 $75\,\Omega$ 內阻所組成。請問此訊號源所能提供的<strong>最大可用功率（available power）</strong>為多少 <strong>dBm</strong>？（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q4.png" alt="2009 期中考 Q4 原始試卷題目（rfic2009考古.pdf p.2）" loading="lazy">
+          <figcaption>2009 期中考 Q4 原始試卷題目（rfic2009考古.pdf p.2）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案：</strong>$P_{\text{avs}} \approx \mathbf{0.1042\text{ mW}} \approx \mathbf{-9.82\text{ dBm}}$。
         </div>
@@ -402,7 +455,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>Please list four techniques to achieve broad band design for low noise amplifiers and add short explanations about how these techniques work.
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>請列舉<strong>四種</strong>實現<strong>寬頻低雜訊放大器（Broadband LNA）</strong>的設計技術，並簡短說明每一種技術的工作原理。（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q5.png" alt="2009 期中考 Q5 原始試卷題目（rfic2009考古.pdf p.3）" loading="lazy">
+          <figcaption>2009 期中考 Q5 原始試卷題目（rfic2009考古.pdf p.3）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（任選四項並簡述原理，完整列出五項供記憶）：</strong><br>
           ① 電阻式負回授（Resistive Feedback）｜② 共閘極輸入級（Common-Gate Input Stage）｜③ 分布放大器（Distributed Amplifier）｜④ 多階帶通濾波器／LC 梯形輸入匹配（BPF / LC-Ladder Input Matching）｜⑤ 電感峰化（Inductive Peaking）。
@@ -458,7 +516,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>For low phase noise, quadrature LC-VCO design under the same power consumption, what is the better coupling technique? Please draw the schematic diagram of this kind of coupled QVCO.
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>在相同功耗條件下，為了設計出<strong>低相位雜訊（low phase noise）的正交 LC 壓控振盪器（Quadrature LC-VCO, QVCO）</strong>，哪一種耦合技術較佳？請畫出該種耦合式 QVCO 的電路示意圖。（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q6.png" alt="2009 期中考 Q6 原始試卷題目（rfic2009考古.pdf p.3）" loading="lazy">
+          <figcaption>2009 期中考 Q6 原始試卷題目（rfic2009考古.pdf p.3）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（滿分寫法）：</strong><br>
           在相同功耗下，能達到最低相位雜訊的最佳耦合技術為 <strong>Super-Harmonic Coupled QVCO（二次諧波／尾端變壓器耦合 QVCO）</strong>；若僅比較主動電晶體直接耦合架構，則 <strong>Series-Coupled QVCO（S-QVCO，串聯耦合）</strong> 明顯優於 Parallel-Coupled QVCO（P-QVCO，並聯耦合）。
@@ -620,7 +683,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>It is usually believed that the injection-locked divider can operate at higher frequency than the miller divider but the miller divider can have wider locking range than the injection-locked divider. Please explain why?
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>一般認為<strong>注入鎖定除頻器（Injection-Locked Frequency Divider, ILFD）</strong>可操作在比 <strong>Miller 除頻器（再生式除頻器）</strong>更高的頻率，但 Miller 除頻器卻能擁有比注入鎖定除頻器更寬的<strong>鎖定範圍（locking range）</strong>。請解釋其物理與電路原因。（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q7.png" alt="2009 期中考 Q7 原始試卷題目（rfic2009考古.pdf p.4）" loading="lazy">
+          <figcaption>2009 期中考 Q7 原始試卷題目（rfic2009考古.pdf p.4）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案核心：</strong><br>
           <strong>(1) 為什麼 ILFD 操作頻率較高？</strong> ILFD 的本體是一個 LC 振盪器，電路拓樸簡單、堆疊電晶體少、關鍵節點寄生電容小且能與電感諧振吸收，因此可輕易操作在極高頻（數十 GHz 至毫米波）。<br>
@@ -667,7 +735,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>What is the major disadvantage of the super-regenerative receiver?
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>請問<strong>超再生接收機（Super-regenerative receiver）</strong>最主要的缺點是什麼？（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2009_q8.png" alt="2009 期中考 Q8 原始試卷題目（rfic2009考古.pdf p.4）" loading="lazy">
+          <figcaption>2009 期中考 Q8 原始試卷題目（rfic2009考古.pdf p.4）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案：</strong><br>
           <strong>Poor selectivity（選擇性差）</strong>——無法有效濾除鄰近頻道的干擾訊號（易受鄰頻干擾阻斷）。
@@ -698,7 +771,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>Compute the intrinsic impedance, phase velocity, and wavelength of an EM wave in a printed circuit board whose relative dielectric constant is 4.6. Assume the frequency is <strong>2 GHz</strong>. ($\mu_0 = 4\pi \times 10^{-7}\text{ H/m}$, $\varepsilon_0 = 8.85 \times 10^{-12}\text{ F/m}$).
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>請計算電磁波在相對介電常數 $\varepsilon_r = 4.6$ 的印刷電路板（PCB）中的<strong>本質阻抗</strong>、<strong>相速度</strong>與<strong>波長</strong>。假設操作頻率為 <strong>$2\text{ GHz}$</strong>（已知 $\mu_0 = 4\pi \times 10^{-7}\text{ H/m}$、$\varepsilon_0 = 8.85 \times 10^{-12}\text{ F/m}$）。（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q1.png" alt="2016 補考 Q1 原始試卷題目（RFIC_2016考古.pdf p.1）" loading="lazy">
+          <figcaption>2016 補考 Q1 原始試卷題目（RFIC_2016考古.pdf p.1）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（假設 $\mu_r = 1$）：</strong><br>
           $\eta \approx \mathbf{175.7\,\Omega}$（與頻率無關）；$v_p \approx \mathbf{1.40 \times 10^8\text{ m/s}}$（無色散下與頻率無關）；$\lambda = \frac{v_p}{2\text{ GHz}} \approx \mathbf{0.0699\text{ m}} \approx \mathbf{7.0\text{ cm}}$。
@@ -719,7 +797,12 @@
         <div class="q-prompt">
           <strong>原題：</strong>The following terminated lossless transmission line has the intrinsic impedance $Z_0$. Please find the reflection coefficients at $z = 0$ and $z = L$. (5%) What is the impedance $Z_{\text{in}}$ at $z = L$? (5%) What is VSWR at $z = L$? (5%)<br>
           （註：題圖中負載 $Z_L$ 位於 $z=0$，$+z$ 軸朝右，而左方輸入端標示為 <code>z = L</code>。）
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>下圖為一段特性阻抗為 $Z_0$、端接負載 $Z_L$ 的無損傳輸線。請依圖求出 $z=0$ 與 $z=L$（左端輸入處）的<strong>反射係數</strong>（5%）、$z=L$ 處的<strong>輸入阻抗 $Z_{\text{in}}$</strong>（5%），以及 $z=L$ 處的<strong>電壓駐波比（VSWR）</strong>（5%）。</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q2.png" alt="2016 補考 Q2 原始試卷題目與傳輸線示意圖（RFIC_2016考古.pdf p.1）" loading="lazy">
+          <figcaption>2016 補考 Q2 原始試卷題目與傳輸線示意圖（RFIC_2016考古.pdf p.1）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（依物理圖示，輸入端位於距負載左側距離 $L$，即座標 $z = -L$）：</strong>
           $$\Gamma(0) = \Gamma_0 = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad \Gamma_{\text{in}} = \Gamma_0 e^{-j2\beta L}$$
@@ -747,7 +830,12 @@
           <strong>原題：</strong>Assuming $Z_0 = 75\,\Omega$, 中心設計頻率 $f_0 = 1\text{ GHz}$. Using the Smith Chart to design a <strong>high-pass L-type matching network</strong> that matches 訊號源阻抗 $Z_S = (75 + j37.5)\,\Omega$ and $Z_L = (37.5 - j75)\,\Omega$.<br>
           (a) Show the matching contour on the attached smith chart. (5%)<br>
           (b) Draw the circuit schematic diagram and find the values of capacitor and inductor. (5%)
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>假設參考阻抗 $Z_0 = 75\,\Omega$、操作頻率 $f_0 = 1\text{ GHz}$，請利用 <strong>Smith Chart</strong> 設計一個<strong>高通 L 型（high-pass L-type）阻抗匹配網路</strong>，將訊號源阻抗 $Z_S = (75 + j37.5)\,\Omega$ 與負載阻抗 $Z_L = (37.5 - j75)\,\Omega$ 進行共軛匹配：<br>(a) 在所附的 Smith Chart 上標示出匹配軌跡。（5%）<br>(b) 畫出匹配電路示意圖，並求出電容與電感的實際元件數值。（5%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q3.png" alt="2016 補考 Q3 原始試卷題目（RFIC_2016考古.pdf p.2）" loading="lazy">
+          <figcaption>2016 補考 Q3 原始試卷題目（RFIC_2016考古.pdf p.2）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（唯一高通 L 型解）：</strong><br>
           負載側<strong>並聯電感 $L_{\text{sh}} \approx 9.25\text{ nH}$</strong> ＋ 訊號源側<strong>串聯電容 $C_{\text{ser}} \approx 1.23\text{ pF}$</strong>。
@@ -866,7 +954,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>For a 2.4 GHz ISM band receiver, the OFDM modulation bandwidth is 10 MHz, the required SNR to achieve the BER of $10^{-4}$ is about 8.5 dB. What is the minimum required receiver noise figure to obtain the sensitivity of -85 dB?
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>某 $2.4\text{ GHz}$ ISM 頻段接收機的 OFDM 調變頻寬為 $10\text{ MHz}$，欲達到位元錯誤率 $\text{BER} = 10^{-4}$ 所需的最小訊噪比（SNR）約為 $8.5\text{ dB}$。若要達成 $-85\text{ dBm}$（原題筆誤印為 $-85\text{ dB}$）的接收機靈敏度，請問接收機的<strong>雜訊係數（Noise Figure）</strong>最高容許值（題意稱 minimum required）為多少？（配分 15%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q4.png" alt="2016 補考 Q4 原始試卷題目（RFIC_2016考古.pdf p.2）" loading="lazy">
+          <figcaption>2016 補考 Q4 原始試卷題目（RFIC_2016考古.pdf p.2）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案：</strong>$\text{NF} = \mathbf{10.5\text{ dB}}$（即接收機雜訊係數須滿足 $\text{NF} \le 10.5\text{ dB}$）。
         </div>
@@ -898,7 +991,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>Please show clearly how to measure the IIP3 of an RF amplifier. Need to have description and graph.
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>請清楚說明如何量測射頻放大器的<strong>輸入三階截點（IIP3）</strong>，作答須同時包含<strong>文字說明（量測架構與步驟／公式）</strong>與<strong>曲線示意圖</strong>。（配分 10%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q5.png" alt="2016 補考 Q5 原始試卷題目（RFIC_2016考古.pdf p.2）" loading="lazy">
+          <figcaption>2016 補考 Q5 原始試卷題目（RFIC_2016考古.pdf p.2）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案核心：</strong><br>
           採用<strong>雙音測試（Two-Tone Test）</strong>：將兩個頻率相近（$f_1, f_2$）、單音輸入功率相等（$P_{\text{in}}$）且處於線性區的小訊號經功率合成器送入待測放大器（<strong>DUT</strong>, Device Under Test），以頻譜分析儀量測單音基頻輸出功率 $P_{\text{out}}$（位於 $f_1, f_2$）與三階互調失真輸出功率 $P_{\text{IM3}}$（位於 $2f_1-f_2, 2f_2-f_1$），由斜率 1 與斜率 3 直線外推交點即得輸入／輸出三階截點 $(\text{IIP3}, \text{OIP3})$，單點公式為（$\Delta P = P_{\text{out}} - P_{\text{IM3}}$ 為基頻與三階互調功率差）：
@@ -995,7 +1093,12 @@
           <strong>Q8.</strong> Choose <strong>all the results</strong> that can be measured with an advanced network analyzer. (a) S-parameters (b) noise figure (c) EVM (d) group delay (e) IMD3<br>
           <strong>Q9.</strong> Which connector has the highest application frequency? (a) 7 mm (b) BNC (c) N-type (d) 3.5 mm (e) SMA<br>
           <strong>Q10.</strong> A 4-port network analyzer can measure the CMRR of a differential amplifier. The amplifier CMRR can be calculated by (a) $S_{cd21}/S_{dc21}$ (b) $S_{dd21}/S_{cc21}$ (c) $S_{dd12}/S_{cc12}$ (d) $S_{dc21}/S_{cd21}$ (e) $S_{dc12}/S_{cd12}$
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>以下五題為選擇題（每題 2 分，注意部分題目為複選）：<br><strong>Q6.</strong> $26\text{ GHz}$ 訊號分析儀通常使用哪一種接頭？(a) 1.85 mm (b) SMA (c) 3.5 mm (d) 2.4 mm<br><strong>Q7.</strong> 請選出<strong>所有無法</strong>與 2.92 mm 接頭直接對接相容的接頭類型。(a) SMA (b) 3.5 mm (c) 2.4 mm (d) 1.85 mm (e) 1.0 mm<br><strong>Q8.</strong> 請選出<strong>所有</strong>可用進階向量網路分析儀（VNA）量測的項目。(a) S 參數 (b) 雜訊係數 (c) 誤差向量幅度 EVM (d) 群延遲 group delay (e) 三階交互調變 IMD3<br><strong>Q9.</strong> 下列哪一種接頭具有最高的可用工作頻率？(a) 7 mm (b) BNC (c) N-type (d) 3.5 mm (e) SMA<br><strong>Q10.</strong> 四埠網路分析儀可量測差動放大器的共模拒斥比（CMRR），其計算公式為何？(a) $S_{cd21}/S_{dc21}$ (b) $S_{dd21}/S_{cc21}$ (c) $S_{dd12}/S_{cc12}$ (d) $S_{dc21}/S_{cd21}$ (e) $S_{dc12}/S_{cd12}$</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q6_10.png" alt="2016 補考 Q6–Q10 原始試卷選擇題（RFIC_2016考古.pdf p.3）" loading="lazy">
+          <figcaption>2016 補考 Q6–Q10 原始試卷選擇題（RFIC_2016考古.pdf p.3）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案：</strong><br>
           <strong>Q6：</strong>(c) 3.5 mm　｜　<strong>Q7：</strong>(c) 2.4 mm、(d) 1.85 mm、(e) 1.0 mm　｜　<strong>Q8：</strong>(a) S-parameters、(b) noise figure、(d) group delay、(e) IMD3　｜　<strong>Q9：</strong>(d) 3.5 mm　｜　<strong>Q10：</strong>(b) $S_{dd21}/S_{cc21}$
@@ -1041,7 +1144,12 @@
         </div>
         <div class="q-prompt">
           <strong>原題：</strong>Referring to the following signal flow diagram, derive $\Gamma_{\text{in}}$ in terms of S-parameters and $\Gamma_L$.
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>請參考下方的<strong>訊號流程圖（signal flow diagram）</strong>，以二埠 S 參數（$S_{11}, S_{12}, S_{21}, S_{22}$）與負載反射係數 $\Gamma_L$ 表示並推導出<strong>輸入反射係數 $\Gamma_{\text{in}}$</strong>。（配分 15%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q11.png" alt="2016 補考 Q11 原始試卷題目與訊號流程圖（RFIC_2016考古.pdf p.3）" loading="lazy">
+          <figcaption>2016 補考 Q11 原始試卷題目與訊號流程圖（RFIC_2016考古.pdf p.3）</figcaption>
+        </figure>
         <div class="figure-box">
           <svg viewBox="0 0 540 140" width="520" height="135" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="12">
             <!-- Nodes -->
@@ -1146,7 +1254,12 @@
         <div class="q-prompt">
           <strong>原題：</strong>Please derive the ABCD matrix of the lossless transmission line as below. The length and characteristic impedance of the transmission line are $\ell$ and $Z_0$, respectively. The propagation constant of the transmission line is $\beta$.<br>
           （附圖：傳輸線長 $\ell$、特性阻抗 $Z_0$，埠 1 電壓 $V_1$、電流 $i_1$ 朝右流入；埠 2 電壓 $V_2$、<strong>電流 $i_2$ 朝左流入</strong>。）
+          <div class="q-zh"><strong class="zh-label">題目中文說明：</strong>請推導下圖這段<strong>無損傳輸線的 ABCD 矩陣</strong>。已知該傳輸線的物理長度為 $\ell$、特性阻抗為 $Z_0$、相位傳播常數為 $\beta$（注意圖中埠 2 電流 $i_2$ 箭頭朝左流入網路）。（配分 15%）</div>
         </div>
+        <figure class="q-orig-img">
+          <img src="exam_images/2016_q12.png" alt="2016 補考 Q12 原始試卷題目與無損傳輸線示意圖（RFIC_2016考古.pdf p.4）" loading="lazy">
+          <figcaption>2016 補考 Q12 原始試卷題目與無損傳輸線示意圖（RFIC_2016考古.pdf p.4）</figcaption>
+        </figure>
         <div class="ans-box">
           <strong class="ans-label">參考答案（其中 $\ell$ 為傳輸線實體長度、$Y_0 = 1/Z_0$ 為特性導納）：</strong>
           $$\begin{bmatrix} A & B \\ C & D \end{bmatrix} = \begin{bmatrix} \cos(\beta\ell) & j Z_0 \sin(\beta\ell) \\ j Y_0 \sin(\beta\ell) & \cos(\beta\ell) \end{bmatrix} \qquad \left(Y_0 = \frac{1}{Z_0}\right)$$
