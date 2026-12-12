@@ -1,0 +1,71 @@
+# 改動與 Commit 紀錄（Changelog）
+
+本文件用於追蹤 `study_guide`（`RFIC 射頻積體電路設計 · 線上學習講義`）之歷次內容改動、檔案異動以及已推送至遠端分支（`origin/main`）的 Commit 紀錄。
+
+---
+
+## Commit 與 Push 總覽
+
+| 日期 | Commit | 推送狀態 | 摘要 |
+| :---: | :---: | :---: | :--- |
+| 2026-12-12 | *(待 Commit)* | 未 Push | Ch.1 新增 EVM、Link Budget 與 1.4 早期／超外差接收機共 7 張架構圖（`transceiver_images/`） |
+| 2026-12-09 | `452dbbd` | 已 Push (`origin/main`) | 擴充 Ch.8 振盪器說明、新增 13 張教材圖片與圖片排版樣式 |
+| 2026-12-09 | `0addd9c` | 已 Push (`origin/main`) | 合併 PR #1 部署工作流程並更新 README（移除本機環境設定說明） |
+| 2026-12-09 | `f3f7dd2` | 已 Push (`origin/main`) | 優化 README，加入線上閱讀連結與章節導覽表 |
+| 2026-12-09 | `c67e5be` | 已 Push (`origin/main`) | 合併 PR #1（`LinForce/docs/github-pages-preview`） |
+| 2026-12-09 | `5597a6e` | 已 Push (`origin/main`) | 更新歷屆考古題詳解並新增原題截圖（`exam_images/`） |
+| 2026-12-09 | `d0be472` | 已 Push (`origin/main`) | 新增專案說明文件與 GitHub Pages 自動部署設定 |
+| 2026-12-09 | `4be2e55` | 已 Push (`origin/main`) | 合併遠端 README 並發布完整 RFIC 教學講義 |
+| 2026-12-09 | `7580541` | 已 Push (`origin/main`) | 新增 Ch.1–Ch.8 教學講義與考古題精解頁面 |
+| 2026-12-09 | `9c45592` | 已 Push (`origin/main`) | 新增 RFIC 講義首頁 |
+| 2026-12-09 | `dfbe6ca` | 已 Push (`origin/main`) | Initial commit |
+
+---
+
+## 詳細改動紀錄
+
+### 2026-12-12 · *(待 Commit)*（未 Push）
+- **修改檔案**：
+  - `transceiver_images/evm_example.jpg`：新增 EVM（誤差向量幅度）I/Q 平面幾何圖與百分比／dB 換算公式圖。
+  - `transceiver_images/link_budget.jpg`：新增通訊鏈路預算（Link Budget）功率遞減曲線、EIRP 與 Link Margin 示意圖。
+  - `transceiver_images/regenerative_rx.png`、`super_regenerative_rx.png`、`high_speed_adc_sdr_rx.png`、`superheterodyne_rx.png`、`double_superheterodyne_rx.png`：裁切自教材 `RF Transceiver_slide_rev_6.1_unlocked.pdf`（p.18–20, 22, 27）之五張接收機架構圖。
+  - `ch01_transceiver.html`：於 1.1 節 EVM 插入圖 1.1、1.2 節 Link Budget 插入圖 1.2 並補充對數域鏈路預算與 Link Margin 公式；於 1.4 節插入再生式／超再生式（圖 1.3）、高速 ADC/SDR（圖 1.4）、超外差（圖 1.5）與雙次降頻超外差（圖 1.7）架構圖，並將超外差鏡像頻率關係圖更新為圖 1.6。
+  - `change.md`：記錄本次新增改動。
+
+### 2026-12-09 · `452dbbd`（已 Push 至 `origin/main`）
+**標題**：`Update Ch.8 oscillators with slide images and styling`
+
+- **內容擴充（`ch08_oscillators.html`）**：
+  - 8.1：新增 VCO 八大設計指標權衡表、起振條件避雷提示，以及「正回授 Barkhausen 與 VCO 調頻曲線」向量 SVG（圖 8.1）。
+  - 8.2：補齊 Colpitts 單埠負阻 $Z_{\text{in}}$ 完整推導、起振條件與 Ring vs. LC 比較表。
+  - 8.3：補充互易混頻（Reciprocal Mixing）說明、VCO FoM 公式與實戰計算例題。
+  - 8.4–8.8：深化 Hajimiri LTV / ISF 雜訊折疊、除頻改善、Pushing / Pulling、尾電流 $2\omega_0$ 濾波、Varactor AM-to-PM、模式切換（偶／奇模）與 QVCO 各拓樸原理。
+- **新增圖片（`oscillator_images/`，共 13 張，裁切自 `Oscillators_unlocked.pdf`）**：
+  - `colpitts_hartley.png`、`colpitts_oneport.png`
+  - `reciprocal_mixing.png`、`leeson_measured_pn.png`、`noise_folding.png`
+  - `lc_vco_topologies.png`、`tail_current_filtering.png`、`varactor_am_pm.png`
+  - `mode_switching_even_odd.png`、`hybrid_mode_switching.png`
+  - `pqvco.png`、`tsqvco.png`、`superharmonic_qvco.png`
+- **樣式更新（`style.css`）**：
+  - 新增 `.figure-box img` 與 `.figure-grid` 響應式雙欄圖片排版樣式。
+
+### 2026-12-09 · `f3f7dd2` ～ `0addd9c`（已 Push 至 `origin/main`）
+- 完善 `README.md` 線上閱讀連結與全章節導覽表。
+- 合併 PR #1，啟用 `.github/workflows/deploy-pages.yml` 自動部署至 GitHub Pages。
+
+### 2026-12-09 · `dfbe6ca` ～ `5597a6e`（已 Push 至 `origin/main`）
+- 建立 RFIC 教學講義首頁（`index.html`）、Ch.1–Ch.8 各章 HTML 與共用樣式 `style.css`。
+- 建立 `past_exams.html` 並收錄 2009 / 2016 考古題原題截圖（`exam_images/`）。
+
+---
+
+## 後續紀錄範本
+
+```markdown
+### YYYY-MM-DD · `<commit-hash>`（未 Push / 已 Push 至 `origin/main`）
+**標題**：`<commit message>`
+
+- **修改檔案**：
+  - `檔案名稱`：修改內容摘要
+- **備註**：
+```

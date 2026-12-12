@@ -153,12 +153,47 @@
       <div class="math-block">
         $$V(z) = V^+ e^{-\gamma z} + V^- e^{+\gamma z}, \qquad I(z) = \frac{V^+ e^{-\gamma z} - V^- e^{+\gamma z}}{Z_0}$$
       </div>
-      <p>其中 $V^+$ 與 $V^-$ 分別為正向入射波與反向反射波之電壓振幅相量。當為<strong>無損傳輸線（Lossless, $R'=G'=0$）</strong>時：$\alpha=0$、$\beta=\omega\sqrt{L'C'}$、$Z_0=\sqrt{L'/C'}$ 為純實數，且相速度 $v_p = 1/\sqrt{L'C'}$。</p>
+      <p>其中 $V^+$ 與 $V^-$ 分別為正向入射波與反向反射波之電壓振幅相量。當為<strong>無損傳輸線（Lossless, $R'=G'=0$）</strong>時：$\alpha=0$、$\beta=\omega\sqrt{L'C'}$、$Z_0=\sqrt{L'/C'}$ 為純實數，且相速度（Phase Velocity）與波長關係式為：</p>
+      <div class="math-block">
+        $$v_p = \frac{\omega}{\beta} = \frac{1}{\sqrt{L'C'}}, \qquad \lambda = \frac{2\pi}{\beta}$$
+      </div>
 
       <h2 id="s4">2.4 反射係數、駐波與輸入阻抗（p.16–20）</h2>
-      <p>設負載阻抗 $Z_L$ 位於 $z=0$，邊界條件 $V(0)/I(0)=Z_L$ 決定了負載電壓反射係數 $\Gamma_L$：</p>
+      <p>設負載阻抗 $Z_L$ 位於 $z=0$，邊界條件 $V(0)/I(0)=Z_L$ 決定了負載端電壓反射係數 $\Gamma_0$（亦常記為 $\Gamma_L$）：</p>
       <div class="math-block">
-        $$\Gamma_L = \frac{V^-}{V^+} = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad Z_L = Z_0\frac{1+\Gamma_L}{1-\Gamma_L}$$
+        $$\Gamma_0 = \Gamma_L = \frac{V^-}{V^+} = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad Z_L = Z_0\frac{1+\Gamma_0}{1-\Gamma_0}$$
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>終端特例（$z=0$）</th>
+              <th>負載條件</th>
+              <th>反射係數 $\Gamma_0$</th>
+              <th>物理意義與反射特徵</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>開路（Open）</strong></td>
+              <td>$Z_L \to \infty$</td>
+              <td>$\Gamma_0 = +1$</td>
+              <td><strong>同相全反射</strong>（反射電壓波與入射波同相，$\text{VSWR} \to \infty$）</td>
+            </tr>
+            <tr>
+              <td><strong>短路（Short）</strong></td>
+              <td>$Z_L = 0$</td>
+              <td>$\Gamma_0 = -1$</td>
+              <td><strong>反相全反射</strong>（反射電壓波與入射波反相 $180^\circ$，$\text{VSWR} \to \infty$）</td>
+            </tr>
+            <tr>
+              <td><strong>阻抗匹配（Matched）</strong></td>
+              <td>$Z_L = Z_0$</td>
+              <td>$\Gamma_0 = 0$</td>
+              <td><strong>無反射且等效無限長線</strong>（能量完全吸收，$\text{VSWR} = 1$）</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
       <p>由負載往訊號源移動距離 $d$（無損線），該處反射係數 $\Gamma(d)$ 僅相位順時針旋轉 $2\beta d$，往負載看入的輸入阻抗 $Z_{\text{in}}(d)$ 由傳輸線阻抗轉換公式決定：</p>
       <div class="math-block">

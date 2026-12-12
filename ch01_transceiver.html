@@ -60,7 +60,12 @@
       <div class="math-block">
         $$\text{EVM}(\%) = \sqrt{\frac{E\{|e|^2\}}{E\{|a|^2\}}} \times 100\%, \qquad \text{EVM}(\text{dB}) = 20\log_{10}\!\left(\frac{\text{EVM}(\%)}{100}\right)$$
       </div>
-      <p>其中 $E\{\cdot\}$ 為統計期望值（平均）、$e$ 為誤差向量、$a$ 為理想參考向量。例如 $\text{EVM} = 1\%$ 對應 $-40\text{ dB}$；高階 QAM（如 Wi-Fi 6/7 1024-QAM/4096-QAM）常要求 EVM 低於 $-35$ 至 $-38\text{ dB}$。</p>
+      <p>其中 $E\{\cdot\}$ 為統計期望值（平均）、$e$ 為誤差向量、$a$ 為理想參考向量。如圖 1.1 所示，誤差向量 $\bar{e}$ 同時反映了實際量測訊號與理想參考訊號 $\bar{a}$ 之間的<strong>振幅誤差（Magnitude Error）</strong>與<strong>相位誤差（Phase Error, $\phi$）</strong>。例如 $\text{EVM} = 1\%$ 對應 $-40\text{ dB}$；高階 QAM（如 Wi-Fi 6/7 1024-QAM/4096-QAM）常要求 EVM 低於 $-35$ 至 $-38\text{ dB}$。</p>
+
+      <div class="figure-box">
+        <img src="transceiver_images/evm_example.jpg" alt="EVM 誤差向量幅度示意圖與 dB／百分比換算公式">
+        <div class="figure-caption">圖 1.1：I/Q 平面上的誤差向量幅度（EVM）幾何意義——包含理想參考向量 $\bar{a}$、誤差向量 $\bar{e}$、振幅誤差與相位誤差 $\phi$，以及百分比與 dB 換算公式。</div>
+      </div>
 
       <h3>鄰道功率比（ACPR / ACLR）</h3>
       <p>鄰道洩漏比（Adjacent Channel Power/Leakage Ratio）衡量因發射機（特別是 PA，功率放大器 Power Amplifier）非線性造成頻譜再生（Spectral Regrowth）而洩漏到相鄰頻道的相對功率：</p>
@@ -86,7 +91,16 @@
       <div class="math-block">
         $$P_r = P_t G_t G_r \left(\frac{\lambda}{4\pi d}\right)^2, \qquad \text{FSPL} = \left(\frac{4\pi d}{\lambda}\right)^2 = \left(\frac{4\pi d f}{c}\right)^2$$
       </div>
-      <p>其中 $P_t$ 為發射功率、$G_t, G_r$ 分別為發射與接收天線增益、$\lambda$ 為電磁波波長、$c \approx 3\times 10^8\text{ m/s}$ 為真空光速。</p>
+      <p>其中 $P_t$ 為發射功率、$G_t, G_r$ 分別為發射與接收天線增益、$\lambda$ 為電磁波波長、$c \approx 3\times 10^8\text{ m/s}$ 為真空光速。實務工程計算常改以 <strong>dB／dBm 對數域</strong>逐級加減（納入發射端與接收端之饋線／接頭損耗 $L_{Tx}, L_{Rx}$ 與傳播損耗 $L_P$）：</p>
+      <div class="math-block">
+        $$P_{Rx}\ [\text{dBm}] = \underbrace{P_{Tx} - L_{Tx} + G_{Tx}}_{\text{EIRP（等效全向輻射功率）}} - L_P + G_{Rx} - L_{Rx}, \qquad \text{Link Margin} = P_{Rx} - \text{Sensitivity}$$
+      </div>
+      <p>接收功率 $P_{Rx}$ 高於接收機靈敏度（Receive Sensitivity）的餘裕即為<strong>鏈路餘裕（Link Margin）</strong>，用以抵抗環境衰落（Fading）與干擾。</p>
+
+      <div class="figure-box">
+        <img src="transceiver_images/link_budget.jpg" alt="通訊鏈路預算（Link Budget）功率遞減曲線與 Link Margin 示意圖">
+        <div class="figure-caption">圖 1.2：通訊鏈路預算（Link Budget）對數域公式與訊號功率沿傳輸路徑之增減關係（含 EIRP、傳播損耗 $L_P$ 與 Link Margin）。</div>
+      </div>
 
       <h3>選擇度（Selectivity）與形狀因子（Shape Factor, SF）</h3>
       <p>選擇度衡量接收機抑制鄰道干擾的能力，主要由濾波器決定，以止帶與通帶寬度比值（Shape Factor）量化，越接近 1 代表濾波器滾降越陡峭：</p>
@@ -145,6 +159,30 @@
         </table>
       </div>
 
+      <div class="figure-box">
+        <div class="figure-grid">
+          <figure>
+            <img src="transceiver_images/regenerative_rx.png" alt="再生式接收機（Regenerative Receiver）電路架構圖（教材 p.18）">
+            <figcaption>(a) 再生式接收機（Regenerative, p.18）：單一主動元件搭配 $L_2C_2$ 正回授提升增益與等效 $Q$</figcaption>
+          </figure>
+          <figure>
+            <img src="transceiver_images/super_regenerative_rx.png" alt="超再生式接收機（Super-regenerative Receiver）方塊圖與 Quench 波形（教材 p.19）">
+            <figcaption>(b) 超再生式接收機（Super-regenerative, p.19）：加入 Quench 振盪器週期性啟停振盪</figcaption>
+          </figure>
+        </div>
+        <div class="figure-caption">圖 1.3：早期正回授型接收機架構——再生式（左）與超再生式接收機（右）（教材 p.18–19）。</div>
+      </div>
+
+      <div class="figure-box">
+        <img src="transceiver_images/high_speed_adc_sdr_rx.png" alt="高速 ADC 直接取樣接收機（SDR）架構圖（教材 p.20）" style="max-width: 600px;">
+        <div class="figure-caption">圖 1.4：高速 ADC／軟體定義無線電（SDR）直接取樣接收機架構——於 RF 端直接數位化並由可程式化 DSP 完成頻道濾波與解調（教材 p.20）。</div>
+      </div>
+
+      <div class="figure-box">
+        <img src="transceiver_images/superheterodyne_rx.png" alt="超外差接收機（Superheterodyne Receiver）架構圖（教材 p.22）">
+        <div class="figure-caption">圖 1.5：經典超外差接收機（Superheterodyne Receiver）架構與高／低邊注入中頻公式（教材 p.22）。</div>
+      </div>
+
       <h3>鏡像干擾（Image Problem）與高低邊注入</h3>
       <p>混頻器無法區分位於 LO 兩側且距離皆為 $\omega_{\text{IF}}$ 的兩個頻率，因此鏡像頻率 $\omega_{\text{IM}}$ 會與目標訊號重疊在同一個 IF 頻帶中：</p>
       <div class="math-block">
@@ -188,7 +226,7 @@
           <path d="M 140 145 Q 231 20 330 145" fill="none" stroke="#1e5b8c" stroke-width="1.8" stroke-dasharray="6 4"/>
           <text x="155" y="48" font-size="12" fill="#1e5b8c">Image-Reject Filter 響應</text>
         </svg>
-        <div class="figure-caption">圖 1.1：高邊注入超外差接收機之目標訊號、Half-IF 干擾源、LO 與 Image 頻率關係。$\omega_{\text{IF}}$ 越大越易濾除 Image，但越難濾除鄰道干擾。</div>
+        <div class="figure-caption">圖 1.6：高邊注入超外差接收機之目標訊號、Half-IF 干擾源、LO 與 Image 頻率關係。$\omega_{\text{IF}}$ 越大越易濾除 Image，但越難濾除鄰道干擾。</div>
       </div>
 
       <h3>中頻頻率選擇的兩難與雙次降頻（Double Conversion）</h3>
@@ -197,6 +235,11 @@
         <li><strong>Half-IF 問題（p.24）</strong>：位於 $\frac{\omega_{\text{RF}}+\omega_{\text{LO}}}{2}$ 的干擾源會與 LO 的二次諧波混頻落入 IF，或先降頻至 $\omega_{\text{IF}}/2$ 後經由基頻二階非線性失真倍頻落回 $\omega_{\text{IF}}$。解方為降低二階失真與加強 Half-IF 頻段衰減。</li>
         <li><strong>雙次降頻超外差（p.27–28）</strong>：第一級先降到高 IF 解決鏡像問題，第二級再降到低 IF 解決鄰道選擇度（但須注意二次鏡像 Secondary Image 問題）。若採固定 LO1 + 可變 LO2，LO1 可獲更佳相位雜訊，但 LO2 寬調頻較難；實務常見可變 LO1 + 固定 LO2。</li>
       </ul>
+
+      <div class="figure-box">
+        <img src="transceiver_images/double_superheterodyne_rx.png" alt="雙次降頻超外差接收機（Double Conversion Superheterodyne Receiver）架構圖（教材 p.27）">
+        <div class="figure-caption">圖 1.7：雙次降頻超外差接收機（Double Conversion Superheterodyne）架構——先降頻至高 IF 抑制鏡像，再降頻至低 IF 達成高鄰道選擇度（教材 p.27）。</div>
+      </div>
 
       <h2 id="s5">1.5 鏡像抑制接收機：Hartley 與 Weaver（p.29–38）</h2>
       <p>若不想依賴體積龐大的外接 SAW Image-Reject Filter，可利用正交混頻（$\cos\omega_{\text{LO}}t$ 與 $\sin\omega_{\text{LO}}t$，其中 $t$ 為時間）在相位域將目標訊號同相相加、鏡像訊號反相抵消：</p>
