@@ -272,7 +272,179 @@
         <p>將 $z$ 換成 $y$ 只是<strong>更換數學表示法</strong>（從阻抗換成導納以方便處理並聯元件），電路本身並未改變；而接一段 $\lambda/4$ 傳輸線是真實的電路操作，兩者雖然在圖上都呈現對稱點，物理意義完全不同！</p>
       </div>
 
-      <h2 id="s4">3.4 串聯／並聯元件與 Stub 移動規則（p.20–25）</h2>
+      <h2 id="s4">3.4 $r, x, g, b$ 物理意義、串並聯元件與開路／短路導線旋轉（p.20–25）</h2>
+
+      <h3>3.4.1 一秒分清 $r, x, g, b$ 四大座標（Z–Y 疊合圖觀點）</h3>
+      <p>在 <strong>Z–Y 疊合 Smith Chart（Immittance Chart）</strong> 上，同一個物理點同時對應一組正規化阻抗 $z = r + jx$ 與一組正規化導納 $y = 1/z = g + jb$：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>符號</th>
+              <th>名稱與定義</th>
+              <th>圖上曲線特徵</th>
+              <th>實戰用途與正負號區分</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>$r$</strong></td>
+              <td>正規化電阻<br>$r = R/Z_0 \ge 0$</td>
+              <td>向右相切於<strong>開路點 $(+1,0)$</strong> 的正圓（藍線）</td>
+              <td>加<strong>串聯元件</strong>時 $r$ 不變，沿等 $r$ 圓移動</td>
+            </tr>
+            <tr>
+              <td><strong>$x$</strong></td>
+              <td>正規化電抗<br>$x = X/Z_0$</td>
+              <td>由開路點 $(+1,0)$ 向上下彎出的圓弧（藍虛線）</td>
+              <td><strong>上半圓 $x &gt; 0$（感性）</strong>；<strong>下半圓 $x &lt; 0$（容性）</strong></td>
+            </tr>
+            <tr>
+              <td><strong>$g$</strong></td>
+              <td>正規化電導<br>$g = G Z_0 \ge 0$</td>
+              <td>向左相切於<strong>短路點 $(-1,0)$</strong> 的正圓（綠線）</td>
+              <td>加<strong>並聯元件</strong>時 $g$ 不變，沿等 $g$ 圓移動</td>
+            </tr>
+            <tr>
+              <td><strong>$b$</strong></td>
+              <td>正規化電納<br>$b = B Z_0$</td>
+              <td>由短路點 $(-1,0)$ 向上下彎出的圓弧（綠虛線）</td>
+              <td>因 $1/(jX) = -j/X$，符號與 $x$ 相反：<br><strong>上半圓 $b &lt; 0$（感性）</strong>；<strong>下半圓 $b &gt; 0$（容性）</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.4.2 導線（傳輸線／Stub）的開路與短路如何旋轉？</h3>
+      <p>開路負載（$Z_L \to \infty, \Gamma_0 = +1$）與短路負載（$Z_L = 0, \Gamma_0 = -1$）皆為全反射（$|\Gamma| = 1$），因此無損導線的輸入阻抗／導納軌跡<strong>永遠貼在最外圈的單位圓（$r = 0$ / $g = 0$ 純電抗／純電納圓）上</strong>。當線長 $\ell$ 增加（往訊號源 WTG），一律沿最外圈<strong>順時針旋轉 $2\beta\ell = 720^\circ \cdot (\ell/\lambda)$</strong>（每 $\lambda/4$ 轉半圈 $180^\circ$、每 $\lambda/2$ 轉回原點）：</p>
+      <ul>
+        <li><strong>短路導線（Short-Circuit Stub，從最左端 $z=0, \Gamma=-1$ 順時針出發）</strong>：
+          <ul>
+            <li>$0 &lt; \ell &lt; \lambda/4$（進入<strong>上半圓</strong>）：呈<strong>電感性</strong>（$z_{\text{in}} = +j\tan\beta\ell,\ x &gt; 0,\ b &lt; 0$）——短的短路導線像電感！</li>
+            <li>$\ell = \lambda/4$（轉 $180^\circ$ 到最右端）：轉變成<strong>開路</strong>（$z_{\text{in}} \to \infty, y_{\text{in}} = 0$）。</li>
+            <li>$\lambda/4 &lt; \ell &lt; \lambda/2$（進入<strong>下半圓</strong>）：呈<strong>電容性</strong>（$x &lt; 0,\ b &gt; 0$）；到 $\ell = \lambda/2$ 回到短路。</li>
+          </ul>
+        </li>
+        <li><strong>開路導線（Open-Circuit Stub，從最右端 $z\to\infty, \Gamma=+1$ 順時針出發）</strong>：
+          <ul>
+            <li>$0 &lt; \ell &lt; \lambda/4$（進入<strong>下半圓</strong>）：呈<strong>電容性</strong>（$z_{\text{in}} = -j\cot\beta\ell,\ x &lt; 0,\ b &gt; 0$）——短的開路導線像電容！</li>
+            <li>$\ell = \lambda/4$（轉 $180^\circ$ 到最左端）：轉變成<strong>短路</strong>（$z_{\text{in}} = 0, y_{\text{in}} \to \infty$）。</li>
+            <li>$\lambda/4 &lt; \ell &lt; \lambda/2$（進入<strong>上半圓</strong>）：呈<strong>電感性</strong>（$x &gt; 0,\ b &lt; 0$）；到 $\ell = \lambda/2$ 回到開路。</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 820 450" width="800" height="440" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="11.5">
+          <!-- Left: All-in-One Z-Y Smith Chart (cx=235, cy=225, R=155) -->
+          <!-- Soft region shading: upper inductive, lower capacitive -->
+          <path d="M 80 225 A 155 155 0 0 1 390 225 Z" fill="#eff6ff" opacity="0.55"/>
+          <path d="M 390 225 A 155 155 0 0 1 80 225 Z" fill="#f0fdfa" opacity="0.55"/>
+
+          <!-- Outer unit circle (r=0, g=0) -->
+          <circle cx="235" cy="225" r="155" fill="none" stroke="#0f3557" stroke-width="2.2"/>
+
+          <!-- Constant r=1 circle (blue solid): cx=235+77.5=312.5, r=77.5 -->
+          <circle cx="312.5" cy="225" r="77.5" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+          <!-- Constant g=1 circle (teal solid): cx=235-77.5=157.5, r=77.5 -->
+          <circle cx="157.5" cy="225" r="77.5" fill="none" stroke="#0d9488" stroke-width="2"/>
+
+          <!-- Constant x=+1 arc (from top (235,70) to right (390,225), center (390,70), r=155) -->
+          <path d="M 235 70 A 155 155 0 0 0 390 225" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <!-- Constant x=-1 arc (from bottom (235,380) to right (390,225), center (390,380), r=155) -->
+          <path d="M 235 380 A 155 155 0 0 1 390 225" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+          <!-- Constant b=-1 arc (from top (235,70) to left (80,225), center (80,70), r=155) -->
+          <path d="M 235 70 A 155 155 0 0 1 80 225" fill="none" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <!-- Constant b=+1 arc (from bottom (235,380) to left (80,225), center (80,380), r=155) -->
+          <path d="M 235 380 A 155 155 0 0 0 80 225" fill="none" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+          <!-- Real axis -->
+          <line x1="80" y1="225" x2="390" y2="225" stroke="#0f3557" stroke-width="1.4"/>
+
+          <!-- Outer Clockwise Rotation Arc 1: Short (left) -> Upper (Inductive) -> Open (right) -->
+          <path d="M 73 205 A 164 164 0 0 1 393 196" fill="none" stroke="#ea580c" stroke-width="3.2"/>
+          <polygon points="396,204 387,195 397,191" fill="#ea580c"/>
+          <text x="235" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#c2410c">短路起點 → 順時針 0 ~ λ/4（上半圓：感性 x&gt;0, b&lt;0）→ 變開路</text>
+
+          <!-- Outer Clockwise Rotation Arc 2: Open (right) -> Lower (Capacitive) -> Short (left) -->
+          <path d="M 397 245 A 164 164 0 0 1 77 254" fill="none" stroke="#7c3aed" stroke-width="3.2"/>
+          <polygon points="74,246 83,255 73,259" fill="#7c3aed"/>
+          <text x="235" y="418" text-anchor="middle" font-weight="700" font-size="12" fill="#6d28d9">開路起點 → 順時針 0 ~ λ/4（下半圓：容性 x&lt;0, b&gt;0）→ 變短路</text>
+
+          <!-- Region labels inside chart -->
+          <text x="235" y="114" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1e3a8a">上半圓：感性區</text>
+          <text x="235" y="130" text-anchor="middle" font-size="11" fill="#1e40af">x &gt; 0（+jX）｜ b &lt; 0（-jB）</text>
+          <text x="235" y="330" text-anchor="middle" font-weight="700" font-size="12.5" fill="#115e59">下半圓：容性區</text>
+          <text x="235" y="346" text-anchor="middle" font-size="11" fill="#0f766e">x &lt; 0（-jX）｜ b &gt; 0（+jB）</text>
+
+          <!-- Curve labels -->
+          <text x="336" y="182" font-size="11" font-weight="700" fill="#1d4ed8">等 r 圓</text>
+          <text x="108" y="182" font-size="11" font-weight="700" fill="#0d9488">等 g 圓</text>
+          <text x="304" y="150" font-size="10.5" fill="#2563eb">x=+1 弧</text>
+          <text x="304" y="308" font-size="10.5" fill="#2563eb">x=-1 弧</text>
+          <text x="132" y="150" font-size="10.5" fill="#0f766e">b=-1 弧</text>
+          <text x="132" y="308" font-size="10.5" fill="#0f766e">b=+1 弧</text>
+
+          <!-- Key Landmarks -->
+          <!-- Short (left) -->
+          <circle cx="80" cy="225" r="5.5" fill="#ea580c"/>
+          <text x="72" y="216" text-anchor="end" font-weight="700" font-size="12" fill="#c2410c">短路 Short</text>
+          <text x="72" y="232" text-anchor="end" font-size="10.5" fill="#52637a">z=0, y=∞</text>
+          <text x="72" y="246" text-anchor="end" font-size="10.5" fill="#52637a">Γ = -1</text>
+
+          <!-- Open (right) -->
+          <circle cx="390" cy="225" r="5.5" fill="#7c3aed"/>
+          <text x="398" y="216" text-anchor="start" font-weight="700" font-size="12" fill="#6d28d9">開路 Open</text>
+          <text x="398" y="232" text-anchor="start" font-size="10.5" fill="#52637a">z=∞, y=0</text>
+          <text x="398" y="246" text-anchor="start" font-size="10.5" fill="#52637a">Γ = +1</text>
+
+          <!-- Matched center -->
+          <circle cx="235" cy="225" r="5" fill="#dc2626"/>
+          <text x="235" y="214" text-anchor="middle" font-weight="700" font-size="11.5" fill="#dc2626">匹配中心</text>
+          <text x="235" y="241" text-anchor="middle" font-size="10.5" fill="#dc2626">r=1, g=1 (Γ=0)</text>
+
+          <!-- Top & Bottom lambda/8 markers -->
+          <circle cx="235" cy="70" r="4" fill="#0f3557"/>
+          <text x="235" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f3557">λ/8：z=+j1, y=-j1</text>
+          <circle cx="235" cy="380" r="4" fill="#0f3557"/>
+          <text x="235" y="397" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f3557">λ/8：z=-j1, y=+j1</text>
+
+          <!-- Right Side: Unified Summary Cards -->
+          <!-- Card 1: r, x, g, b -->
+          <rect x="478" y="28" width="330" height="132" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="494" y="50" font-weight="700" font-size="13" fill="#0f3557">① 四大座標 r, x, g, b 速記</text>
+          <line x1="494" y1="58" x2="792" y2="58" stroke="#e2e8f0"/>
+          <text x="494" y="78" font-weight="700" fill="#1d4ed8">● r（正規化電阻）：</text>
+          <text x="612" y="78" fill="#1e293b">右切開路之藍圓（串聯不動）</text>
+          <text x="494" y="100" font-weight="700" fill="#2563eb">● x（正規化電抗）：</text>
+          <text x="612" y="100" fill="#1e293b">上正(+j 感)、下負(-j 容)</text>
+          <text x="494" y="122" font-weight="700" fill="#0d9488">● g（正規化電導）：</text>
+          <text x="612" y="122" fill="#1e293b">左切短路之綠圓（並聯不動）</text>
+          <text x="494" y="144" font-weight="700" fill="#0f766e">● b（正規化電納）：</text>
+          <text x="612" y="144" fill="#1e293b">上負(-j 感)、下正(+j 容)</text>
+
+          <!-- Card 2: Open/Short Stub Rotation -->
+          <rect x="478" y="174" width="330" height="134" rx="10" fill="#fff7ed" stroke="#fed7aa"/>
+          <text x="494" y="196" font-weight="700" font-size="13" fill="#9a3412">② 開路／短路導線順時針旋轉口訣</text>
+          <line x1="494" y1="204" x2="792" y2="204" stroke="#fed7aa"/>
+          <text x="494" y="224" font-size="11.5" fill="#1e293b">• 均貼最外圈（|Γ|=1），往源一律<tspan font-weight="700" fill="#c2410c">順時針</tspan>轉</text>
+          <text x="494" y="245" font-size="11.5" fill="#1e293b">• <tspan font-weight="700" fill="#c2410c">短路導線（左起）</tspan>：先感(0~λ/4) → 開路 → 後容</text>
+          <text x="494" y="266" font-size="11.5" fill="#1e293b">• <tspan font-weight="700" fill="#6d28d9">開路導線（右起）</tspan>：先容(0~λ/4) → 短路 → 後感</text>
+          <text x="494" y="287" font-size="11.5" fill="#1e293b">• 角度換算：<tspan font-weight="700">λ/4 = 180°</tspan>（開短路互換）、<tspan font-weight="700">λ/2 = 360°</tspan></text>
+
+          <!-- Card 3: Series/Shunt L, C -->
+          <rect x="478" y="322" width="330" height="104" rx="10" fill="#f0f9ff" stroke="#bae6fd"/>
+          <text x="494" y="344" font-weight="700" font-size="13" fill="#0369a1">③ 集總元件移動方向口訣</text>
+          <line x1="494" y1="352" x2="792" y2="352" stroke="#bae6fd"/>
+          <text x="494" y="372" font-size="11.5" fill="#1e293b">• <tspan font-weight="700" fill="#1d4ed8">串聯 L / C</tspan>：沿藍等 r 圓 → <tspan font-weight="700">串 L 往上(順)、串 C 往下(逆)</tspan></text>
+          <text x="494" y="393" font-size="11.5" fill="#1e293b">• <tspan font-weight="700" fill="#0d9488">並聯 C / L</tspan>：沿綠等 g 圓 → <tspan font-weight="700">並 C 往下(順)、並 L 往上(逆)</tspan></text>
+          <text x="494" y="414" font-size="11" fill="#52637a">記憶法：所有「電感」都往上半圓走，所有「電容」都往下半圓走！</text>
+        </svg>
+        <div class="figure-caption">圖 3.3：Smith Chart 全域速查總圖——整合 $r, x, g, b$ 四大座標、開路／短路導線最外圈順時針旋轉規則與串並聯 $L/C$ 移動口訣。</div>
+      </div>
+
+      <h3>3.4.3 集總元件移動規則速查表</h3>
       <p>下表列出加入集總電感 $L$ 或電容 $C$ 後（角頻率 $\omega = 2\pi f$），新正規化阻抗 $z'$ 或新正規化導納 $y'$ 在 Smith Chart 上的移動規則：</p>
       <div class="table-wrap">
         <table>
@@ -532,7 +704,7 @@
           <polygon points="401,140 410,135 410,145" fill="#d97706"/>
           <text x="435" y="158" text-anchor="middle" font-weight="700" fill="#b45309">a₂（反向入射）</text>
         </svg>
-        <div class="figure-caption">圖 3.3：二埠網路 S 參數之入射波（$a_1, a_2$）與出射／反射波（$b_1, b_2$）方向定義。</div>
+        <div class="figure-caption">圖 3.4：二埠網路 S 參數之入射波（$a_1, a_2$）與出射／反射波（$b_1, b_2$）方向定義。</div>
       </div>
 
       <h3>3.6.2 四個 S 參數的物理意義、dB 換算與工程用法</h3>
