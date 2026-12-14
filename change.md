@@ -8,6 +8,7 @@
 
 | 日期 | Commit | 推送狀態 | 摘要 |
 | :---: | :---: | :---: | :--- |
+| 2026-12-14 | *(待 Commit)* | 未 Push | Ch.4 補齊 $Z_A/Y_A$ 與 T 型 $Q_n=3$ 軌跡圖；Ch.6 新增梅森公式、代數法 $\Gamma_{\text{in}}$ 與可用功率 $P_A$；考古題新增常見波形 RMS 電壓速查表 |
 | 2026-12-13 | *(待 Commit)* | 未 Push | Ch.3 新增 Y-Smith Chart 對照圖，並將原複雜總圖拆分為「開／短路導線圖解」與「串／並聯元件移動圖解」兩張精簡圖 |
 | 2026-12-12 | *(待 Commit)* | 未 Push | Ch.1 新增 EVM、Link Budget 與 1.4 早期／超外差接收機共 7 張架構圖（`transceiver_images/`） |
 | 2026-12-09 | `452dbbd` | 已 Push (`origin/main`) | 擴充 Ch.8 振盪器說明、新增 13 張教材圖片與圖片排版樣式 |
@@ -24,6 +25,14 @@
 ---
 
 ## 詳細改動紀錄
+
+### 2026-12-14 · *(待 Commit)*（未 Push）
+- **修改檔案**：
+  - `matching_images/t_type_qn3.jpg`：新增指定 $Q_n = 3$ 之 T 型三元件匹配 Smith Chart 軌跡圖（Figure 8-15）。
+  - `ch04_matching.html`：於 4.3 節補上 $Z_A = R_A + jX_A$ 與 $Y_A = 1/Z_A = G_A + jB_A$；於 4.4 節插入圖 4.1 並補充從目標端倒推交點 $B, A$ 到計算 $C_1, C_2, L_3$ 的完整分步詳解。
+  - `ch06_rf_amplifier.html`：於 6.1 節新增梅森增益公式（Mason's Gain Formula）、二埠放大器訊號流程向量圖（圖 6.1），改以 S 參數聯立代數法分步推導 $\Gamma_{\text{in}}$／$\Gamma_{\text{out}}$ 並搭配 $b_2/b_S$ 推導，以及最大功率傳輸與可用功率 $P_A$ 四項公式之物理意義與使用時機說明（不嵌入整張簡報截圖）。
+  - `past_exams.html`：於 Part III 考前必背公式速查表新增「常見波形之均方根電壓（RMS Voltage）速查表」（含 7 種常見波形 SVG 示意圖、公式與 DC／多頻疊加規則）並同步更新側邊欄目錄。
+  - `change.md`：記錄本次新增改動。
 
 ### 2026-12-13 · *(待 Commit)*（未 Push）
 - **修改檔案**：

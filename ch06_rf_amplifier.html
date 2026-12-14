@@ -31,7 +31,7 @@
     <aside class="sidebar">
       <h3>本章目錄</h3>
       <ul>
-        <li><a href="#s1">6.1 三種功率增益定義</a></li>
+        <li><a href="#s1">6.1 訊號流程、梅森公式與功率增益</a></li>
         <li><a href="#s2">6.2 穩定度分析（穩定圓、k-Δ、μ）</a></li>
         <li><a href="#s3">6.3 單向恆定增益圓與雙向 MAG</a></li>
         <li><a href="#s4">6.4 雜訊係數與等雜訊圓</a></li>
@@ -50,12 +50,123 @@
       <h1>Ch.6 RF 電晶體放大器設計</h1>
       <p class="subtitle">對應教材：<code>RF Amplifier_unlocked.pdf</code>（p.1–54）｜增益、無條件穩定度、雜訊匹配、非線性指標與寬頻架構</p>
 
-      <h2 id="s1">6.1 訊號流程與三種功率增益（p.3–12）</h2>
-      <p>利用射頻（RF）二埠網路之訊號流程圖可得實際輸入與輸出反射係數 $\Gamma_{\text{in}}$、$\Gamma_{\text{out}}$：</p>
+      <h2 id="s1">6.1 訊號流程圖、梅森公式、可用功率與三種功率增益（p.3–12）</h2>
+
+      <h3>1. 訊號流程圖與梅森增益公式（Signal Flow Graph &amp; Mason's Rule, p.4, 8–9）</h3>
+      <p>射頻（RF）二埠放大器接上訊號源（反射係數 $\Gamma_S$、等效出射波 $b_S$）與負載（反射係數 $\Gamma_L$）後，可用<strong>訊號流程圖（Signal Flow Graph）</strong>直觀表示各埠入射波（$a_1, a_2$）與反射／出射波（$b_1, b_2$）之間的耦合關係，並透過<strong>梅森增益公式（Mason's Gain Formula，又稱 Non-touching Loop Rule）</strong>直接寫出任意兩節點之間的轉移函數 $T$：</p>
       <div class="math-block">
-        $$\Gamma_{\text{in}} = S_{11} + \frac{S_{12}S_{21}\Gamma_L}{1 - S_{22}\Gamma_L}, \qquad \Gamma_{\text{out}} = S_{22} + \frac{S_{12}S_{21}\Gamma_S}{1 - S_{11}\Gamma_S}$$
+        $$T = \frac{P_1\!\left[1 - \sum L(1)^{(1)} + \sum L(2)^{(1)} - \cdots\right] + P_2\!\left[1 - \sum L(1)^{(2)} + \cdots\right] + \cdots}{1 - \sum L(1) + \sum L(2) - \sum L(3) + \cdots}$$
+      </div>
+      <ul>
+        <li>$P_k$：第 $k$ 條由起點到終點、不重複經過任一節點的<strong>前向路徑（Forward Path）</strong>增益。</li>
+        <li>$\sum L(1)$：圖中所有<strong>一階單一迴路（First-order Loops）</strong>增益之和。</li>
+        <li>$\sum L(2)$：所有<strong>兩兩互不相交（Non-touching）</strong>迴路增益乘積之和；$\sum L(3)$ 為三兩互不相交迴路乘積之和，依此類推。</li>
+        <li>$\sum L(m)^{(k)}$：完全<strong>不與第 $k$ 條前向路徑 $P_k$ 相交</strong>（無共用節點）的 $m$ 階互不相交迴路增益乘積之和。</li>
+      </ul>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 700 225" width="680" height="218" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+          <defs>
+            <marker id="m-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f3557"/>
+            </marker>
+            <marker id="m-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+            </marker>
+            <marker id="m-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+            </marker>
+          </defs>
+
+          <!-- Dashed boxes: Source | 2-Port Amplifier | Load -->
+          <rect x="22" y="20" width="142" height="175" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,3"/>
+          <text x="93" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52637a">Source（訊號源）</text>
+
+          <rect x="195" y="20" width="310" height="175" rx="8" fill="#f0f9ff" stroke="#bae6fd" stroke-dasharray="5,3"/>
+          <text x="350" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">2-Port Amplifier（二埠 S 參數）</text>
+
+          <rect x="536" y="20" width="142" height="175" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,3"/>
+          <text x="607" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52637a">Load（負載）</text>
+
+          <!-- Source branch b_S -> a_1 -->
+          <line x1="65" y1="78" x2="225" y2="78" stroke="#0f3557" stroke-width="2.2" marker-end="url(#m-navy)"/>
+          <text x="145" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#0f3557">1</text>
+
+          <!-- Forward path a_1 -> b_2 (S21) -->
+          <line x1="235" y1="78" x2="462" y2="78" stroke="#0d9488" stroke-width="2.6" marker-end="url(#m-teal)"/>
+          <text x="350" y="69" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">S₂₁（前向路徑）</text>
+
+          <!-- Reverse path a_2 -> b_1 (S12) -->
+          <line x1="465" y1="158" x2="238" y2="158" stroke="#0f3557" stroke-width="2" marker-end="url(#m-navy)"/>
+          <text x="350" y="177" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f3557">S₁₂</text>
+
+          <!-- S11: a_1 -> b_1 -->
+          <line x1="230" y1="84" x2="230" y2="151" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amber)"/>
+          <text x="244" y="122" font-size="12.5" font-weight="700" fill="#b45309">S₁₁</text>
+
+          <!-- S22: a_2 -> b_2 -->
+          <line x1="470" y1="152" x2="470" y2="85" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amber)"/>
+          <text x="456" y="122" text-anchor="end" font-size="12.5" font-weight="700" fill="#b45309">S₂₂</text>
+
+          <!-- Gamma_S: b_1 -> a_1 (curved left) -->
+          <path d="M 225 158 C 120 158, 120 84, 223 80" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amber)"/>
+          <text x="132" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">Γ_S</text>
+
+          <!-- Gamma_L: b_2 -> a_2 (curved right) -->
+          <path d="M 475 78 C 580 78, 580 152, 477 156" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amber)"/>
+          <text x="568" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">Γ_L</text>
+
+          <!-- Nodes -->
+          <circle cx="65" cy="78" r="5" fill="#0f3557"/>
+          <text x="65" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f3557">b_S</text>
+
+          <circle cx="230" cy="78" r="5" fill="#0d9488"/>
+          <text x="230" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#0f3557">a₁</text>
+
+          <circle cx="230" cy="158" r="5" fill="#0f3557"/>
+          <text x="230" y="179" text-anchor="middle" font-size="13" font-weight="700" fill="#0f3557">b₁</text>
+
+          <circle cx="470" cy="78" r="5" fill="#0d9488"/>
+          <text x="470" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#0f3557">b₂</text>
+
+          <circle cx="470" cy="158" r="5" fill="#0f3557"/>
+          <text x="470" y="179" text-anchor="middle" font-size="13" font-weight="700" fill="#0f3557">a₂</text>
+
+          <!-- Footer note -->
+          <text x="350" y="214" text-anchor="middle" font-size="11.5" fill="#475569">三大一階迴路：L₁ = S₁₁Γ_S、L₂ = S₂₂Γ_L、L₃ = S₂₁Γ_L S₁₂Γ_S；互不相交二階迴路：L₁L₂ = S₁₁Γ_S S₂₂Γ_L</text>
+        </svg>
+        <div class="figure-caption">圖 6.1：二埠射頻放大器之訊號流程圖（Signal Flow Graph）與梅森增益公式迴路標示（對應教材 p.4, 8）。</div>
+      </div>
+
+      <p><strong>由 S 參數聯立方程式直接代數推導 $\Gamma_{\text{in}}$ 與 $\Gamma_{\text{out}}$（最直覺、免背流程圖）</strong>：</p>
+      <div class="math-block">
+        $$\begin{aligned}
+        &\text{二埠 S 參數與負載邊界條件：}\quad b_1 = S_{11}a_1 + S_{12}a_2, \qquad b_2 = S_{21}a_1 + S_{22}a_2, \qquad a_2 = \Gamma_L b_2 \\[4pt]
+        &\text{將 } b_2 \text{ 代入 } a_2\text{：}\quad a_2 = \Gamma_L S_{21}a_1 + \Gamma_L S_{22}a_2 \;\Longrightarrow\; a_2 = \frac{\Gamma_L S_{21}}{1 - \Gamma_L S_{22}}\,a_1 \\[4pt]
+        &\text{代回 } b_1 \text{ 並同除 } a_1\text{：}\quad b_1 = S_{11}a_1 + \frac{S_{12}\Gamma_L S_{21}}{1 - \Gamma_L S_{22}}\,a_1 \;\Longrightarrow\; \Gamma_{\text{in}} = \frac{b_1}{a_1} = S_{11} + \frac{S_{12}\Gamma_L S_{21}}{1 - \Gamma_L S_{22}}
+        \end{aligned}$$
+      </div>
+      <p>同理（將下標 $1 \leftrightarrow 2$、$\Gamma_L \to \Gamma_S$，令 $a_1 = \Gamma_S b_1$），可得輸出反射係數 $\Gamma_{\text{out}}$；再配合梅森公式求得推導轉換功率增益所需之總傳輸比 $b_2/b_S$：</p>
+      <div class="math-block">
+        $$\Gamma_{\text{out}} = \frac{b_2}{a_2} = S_{22} + \frac{S_{21}\Gamma_S S_{12}}{1 - \Gamma_S S_{11}}$$
+        $$\frac{b_2}{b_S} = \frac{S_{21}}{1 - (S_{11}\Gamma_S + S_{22}\Gamma_L + S_{21}S_{12}\Gamma_S\Gamma_L) + S_{11}\Gamma_S S_{22}\Gamma_L} = \frac{S_{21}}{(1 - \Gamma_S\Gamma_{\text{in}})(1 - S_{22}\Gamma_L)}$$
       </div>
       <p>其中 $S_{11}, S_{22}$ 為輸入與輸出埠之散射（$S$）反射參數，$S_{21}$ 為順向傳輸參數，$S_{12}$ 為反向傳輸（隔離）參數；$\Gamma_S$ 與 $\Gamma_L$ 分別為訊號源與負載之反射係數。</p>
+
+      <h3>2. 最大功率傳輸與訊號源可用功率（Available Power $P_A$, p.5–6）</h3>
+      <p>射頻訊號源本身具有內阻 $Z_S$，因此送進放大器的實際功率 $P_{\text{in}}$ 會受到輸入端反射係數 $\Gamma_{\text{in}}$ 與訊號源反射係數 $\Gamma_S$ 的影響。由訊號流程圖可得實際進入輸入端之入射波為 $a_1 = \dfrac{b_S}{1 - \Gamma_{\text{in}}\Gamma_S}$，實際輸入功率為 $P_{\text{in}} = \dfrac{1}{2}\dfrac{|b_S|^2}{|1 - \Gamma_{\text{in}}\Gamma_S|^2}(1 - |\Gamma_{\text{in}}|^2)$。當輸入端滿足<strong>共軛匹配條件</strong> $Z_{\text{in}} = Z_S^*$（等效於 $\Gamma_{\text{in}} = \Gamma_S^*$）時，$P_{\text{in}}$ 達到最大，此上限即定義為<strong>訊號源可用功率（Available Power, $P_A$，又記作 $P_{AVS}$）</strong>：</p>
+      <div class="math-block">
+        $$P_A = P_{\text{in}}\Big|_{\Gamma_{\text{in}} = \Gamma_S^*} = \frac{1}{2}\frac{|b_S|^2}{|1 - \Gamma_{\text{in}}\Gamma_S|^2}\Bigg|_{\Gamma_{\text{in}}=\Gamma_S^*}(1 - |\Gamma_{\text{in}}|^2) = \frac{1}{2}\cdot\frac{|b_S|^2}{1 - |\Gamma_S|^2}, \qquad b_S = \frac{\sqrt{Z_0}}{Z_S + Z_0}V_S$$
+        $$\text{特例（當 } Z_S = Z_0 \text{（純實數匹配系統）或 } \Gamma_S = 0 \text{ 時）：}\quad P_A = \frac{|b_S|^2}{2} = \frac{|V_S|^2}{8 Z_S}$$
+      </div>
+      <ul>
+        <li><strong>公式一（共軛匹配條件 $Z_{\text{in}} = Z_S^*$ 或 $\Gamma_{\text{in}} = \Gamma_S^*$）</strong>：<strong>用法</strong>——判斷何時能從訊號源抽出最大功率；實部相等使分壓最佳、虛部反號使電抗互消。</li>
+        <li><strong>公式二（行波形式 $P_A = \dfrac{1}{2}\dfrac{|b_S|^2}{1 - |\Gamma_S|^2}$）</strong>：<strong>意義與用法</strong>——在<strong>任意複數源阻抗（$\Gamma_S \neq 0$）</strong>下，專供 S 參數與訊號流程圖使用；將 $P_A$ 作為基準分母，可直接消去未知的 $|b_S|^2$，推導出轉換功率增益 $G_T = P_L/P_A$ 與可用功率增益 $G_A$。</li>
+        <li><strong>公式三（等效出射波 $b_S = \dfrac{\sqrt{Z_0}}{Z_S + Z_0}V_S$）</strong>：<strong>意義與用法</strong>——將電路學的開路電壓源 $(V_S, Z_S)$ 轉換成微波行波模型（$V_S$ 為弦波<strong>峰值振幅</strong>，故功率公式前有 $\frac{1}{2}$）。</li>
+        <li><strong>公式四（無反射特例 $P_A = \dfrac{|b_S|^2}{2} = \dfrac{|V_S|^2}{8 Z_S}$）</strong>：<strong>用法</strong>——當訊號源為純電阻且等於系統參考阻抗（$Z_S = Z_0$，即 $\Gamma_S = 0$）時，可直接用開路峰值電壓 $V_S$ 與源內阻 $Z_S$ 一步算出最大可用功率（例如考古題 2009 Q4；若給定的是有效值 $V_{\text{rms}}$，則分母改為 $4Z_S$）。</li>
+      </ul>
+
+      <h3>3. 三種功率增益定義（p.7–12）</h3>
       <div class="table-wrap">
         <table>
           <thead>

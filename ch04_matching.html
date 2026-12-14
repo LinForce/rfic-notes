@@ -80,9 +80,10 @@
       <h2 id="s3">4.3 頻率響應、節點 $Q_n$ 與頻寬估算（p.14–26）</h2>
       <p>不同拓樸雖在中心頻率 $f_0$ 皆可完美匹配，但頻寬與濾波特性大不相同。為避免繁複的 RLC（電阻－電感－電容）等效轉換，教材引入<strong>節點品質因子（Nodal Quality Factor, $Q_n$）</strong>快速估計網路頻寬：</p>
       <div class="math-block">
+        $$Z_A = R_A + jX_A, \qquad Y_A = \frac{1}{Z_A} = G_A + jB_A$$
         $$Q_n = \frac{|X_A|}{R_A} = \frac{|B_A|}{G_A}, \qquad Q_L \approx \frac{Q_n}{2}\text{（L 型匹配）}, \qquad \text{BW}_{3\text{dB}} \approx \frac{f_0}{Q_L}$$
       </div>
-      <p>其中 $R_A, X_A$ 為中間節點 $A$ 處之等效串聯電阻與電抗，$G_A, B_A$ 為其等效並聯電導與電納，$Q_L$ 為負載品質因子（Loaded Quality Factor），$\text{BW}_{3\text{dB}}$ 為 $-3\text{ dB}$ 匹配頻寬。</p>
+      <p>其中 $Z_A = R_A + jX_A$ 與 $Y_A = G_A + jB_A$ 分別為中間節點 $A$ 處之等效阻抗（串聯電阻 $R_A$、電抗 $X_A$）與等效導納（並聯電導 $G_A$、電納 $B_A$），$Q_L$ 為負載品質因子（Loaded Quality Factor），$\text{BW}_{3\text{dB}}$ 為 $-3\text{ dB}$ 匹配頻寬。</p>
       <ul>
         <li>Smith Chart 上的<strong>等 $Q_n$ 輪廓（Constant-$Q_n$ Contour，p.22）</strong>是連接左右兩端點（短路與開路）的圓弧；路徑越靠近實軸，$Q_n$ 越小、頻寬越寬。</li>
         <li>對於多元件（三元件以上）複雜網路，通常直接以路徑上<strong>最大節點 $Q_n$</strong> 估算 $Q_L$（p.21）。</li>
@@ -112,6 +113,29 @@
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="figure-box">
+        <img src="matching_images/t_type_qn3.jpg" alt="T 型三元件匹配網路於 Smith Chart 上指定 Qn=3 之設計軌跡（Figure 8-15）">
+        <div class="figure-caption">圖 4.1：指定節點品質因子 $Q_n = 3$ 之 T 型（串–並–串）三元件匹配 Smith Chart 軌跡：$z_L = 1.2 - j0.6 \xrightarrow{\text{串 } C_1} A \xrightarrow{\text{並 } C_2} B \xrightarrow{\text{串 } L_3} z_{\text{in}} = 0.2 + j0.4$（教材 p.27–29，Figure 8-15）。</div>
+      </div>
+
+      <div class="callout example">
+        <div class="callout-title">實戰詳解（對照圖 4.1）：T 型三元件匹配設計（$Q_n = 3$，$f = 1\text{ GHz}$，$Z_0 = 50\,\Omega$）</div>
+        <p><strong>題目</strong>：將負載 $Z_L = 60 - j30\,\Omega$（正規化 $z_L = 1.2 - j0.6$）匹配至目標輸入阻抗 $Z_{\text{in}} = 10 + j20\,\Omega$（正規化 $z_{\text{in}} = 0.2 + j0.4$），並規定最大節點品質因子為 $Q_n = 3$。</p>
+        <p><strong>解題核心策略</strong>：畫出上下兩條 <strong>$Q_n = 3$ 等品質因子輪廓圓弧</strong>，再從目標端 $z_{\text{in}}$ 所在之等 $r$ 圓倒推決定中間交點 $B$ 與 $A$：</p>
+        <ol>
+          <li><strong>定位交點 $B$（碰觸 $Q_n = 3$ 輪廓）</strong>：由於最後一級為串聯元件，須沿通過 $z_{\text{in}}$ 的 $r = 0.2$ 藍圓到達終點。找出 $r = 0.2$ 圓與下方 $Q_n = 3$ 輪廓之交點 $B$：因 $Q_n = |x_B|/r_B = 3 \Rightarrow x_B = -0.6$，得 $z_B = 0.2 - j0.6$（換算導納 $y_B = 1/z_B = 0.5 + j1.5$，滿足 $|b_B|/g_B = 3$）。</li>
+          <li><strong>定位交點 $A$（串聯圓與並聯圓交會）</strong>：由 $B$ 點沿 $g = 0.5$ 等電導圓逆推，與通過起點 $z_L$ 的 $r = 1.2$ 等電阻圓相交於 $A$ 點（$g_A = \frac{1.2}{1.2^2 + x_A^2} = 0.5 \Rightarrow x_A \approx -0.98$，故 $z_A \approx 1.2 - j0.98$、$y_A \approx 0.5 + j0.41$）。</li>
+          <li><strong>依序讀取三段圓弧並換算元件值</strong>（$\omega = 2\pi \times 10^9\text{ rad/s}$）：
+            <ul>
+              <li><strong>第 1 步（$z_L \to A$，串聯電容 $C_1$）</strong>：沿 $r = 1.2$ 圓逆時針往下，$\Delta x_1 = x_A - x_L \approx -0.98 - (-0.6) = -0.38 \Rightarrow C_1 = \dfrac{-1}{\omega Z_0 \Delta x_1} \approx \mathbf{8.38\text{ pF}}$（教材圖讀值 $8.72\text{ pF}$）。</li>
+              <li><strong>第 2 步（$A \to B$，並聯電容 $C_2$）</strong>：沿 $g = 0.5$ 圓順時針往下，$\Delta b_2 = b_B - b_A \approx 1.5 - 0.41 = +1.09 \Rightarrow C_2 = \dfrac{\Delta b_2}{\omega Z_0} \approx \mathbf{3.48\text{ pF}}$（教材圖讀值 $3.53\text{ pF}$）。</li>
+              <li><strong>第 3 步（$B \to z_{\text{in}}$，串聯電感 $L_3$）</strong>：沿 $r = 0.2$ 圓順時針往上，$\Delta x_3 = x_{\text{in}} - x_B = 0.4 - (-0.6) = +1.0 \Rightarrow L_3 = \dfrac{\Delta x_3 Z_0}{\omega} \approx \mathbf{7.96\text{ nH}}$（教材圖讀值 $7.85\text{ nH}$）。</li>
+            </ul>
+          </li>
+        </ol>
+        <p style="margin-bottom:0;"><strong>觀察重點</strong>：整條路徑完全包在 $Q_n = 3$ 輪廓內，且僅在節點 $B$ 剛好相切於 $Q_n = 3$，因此該 T 型網路的實際最大節點品質因子精準鎖定在 $Q_n = 3$。</p>
       </div>
 
       <h2 id="s5">4.5 兩段微帶線＋並聯電容匹配（p.32–36）</h2>
