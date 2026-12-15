@@ -24,6 +24,7 @@
       <a href="ch07_mixer.html">Ch.7 混頻器</a>
       <a href="ch08_oscillators.html">Ch.8 振盪器</a>
       <a href="past_exams.html">考古題精解</a>
+      <a href="mock_exam.html">模擬試題</a>
     </nav>
   </header>
 
@@ -85,9 +86,14 @@
       </div>
       <p>其中 $Z_A = R_A + jX_A$ 與 $Y_A = G_A + jB_A$ 分別為中間節點 $A$ 處之等效阻抗（串聯電阻 $R_A$、電抗 $X_A$）與等效導納（並聯電導 $G_A$、電納 $B_A$），$Q_L$ 為負載品質因子（Loaded Quality Factor），$\text{BW}_{3\text{dB}}$ 為 $-3\text{ dB}$ 匹配頻寬。</p>
       <ul>
-        <li>Smith Chart 上的<strong>等 $Q_n$ 輪廓（Constant-$Q_n$ Contour，p.22）</strong>是連接左右兩端點（短路與開路）的圓弧；路徑越靠近實軸，$Q_n$ 越小、頻寬越寬。</li>
+        <li>Smith Chart 上的<strong>等 $Q_n$ 輪廓（Constant-$Q_n$ Contour，p.22）</strong>是連接左右兩端點（短路與開路）的圓弧；路徑越靠近實軸，$Q_n$ 越小、頻寬越寬（如圖 4.1 所示，$Q_n = 0.3, 1, 3, 10$ 由內向外擴展）。</li>
         <li>對於多元件（三元件以上）複雜網路，通常直接以路徑上<strong>最大節點 $Q_n$</strong> 估算 $Q_L$（p.21）。</li>
       </ul>
+
+      <div class="figure-box">
+        <img src="matching_images/constant_qn_contours.jpg" alt="Smith Chart 上之等節點品質因子輪廓（Qn = 0.3, 1, 3, 10）（教材 p.22）" style="max-width: 520px;">
+        <div class="figure-caption">圖 4.1：Smith Chart 上的等節點品質因子輪廓（Constant-$Q_n$ Contours：$Q_n = 0.3, 1, 3, 10$）——所有圓弧皆通過左右兩端點，越靠近實軸 $Q_n$ 越小、匹配頻寬越寬（教材 p.22）。</div>
+      </div>
 
       <h2 id="s4">4.4 T 型與 $\pi$ 型三元件匹配：取得 $Q$ 值自由度（p.26–31）</h2>
       <p>L 型網路僅有 2 個自由度，一旦源與負載阻抗決定，$Q$ 值即被鎖死（寬頻電路要低 $Q$、振盪器要高 $Q$）。加入第三個元件構成 <strong>T 型（串–並–串）</strong> 或 <strong>$\pi$ 型（並–串–並）</strong>，即可自由選擇中間節點落於目標等 $Q_n$ 輪廓上：</p>
@@ -116,12 +122,12 @@
       </div>
 
       <div class="figure-box">
-        <img src="matching_images/t_type_qn3.jpg" alt="T 型三元件匹配網路於 Smith Chart 上指定 Qn=3 之設計軌跡（Figure 8-15）">
-        <div class="figure-caption">圖 4.1：指定節點品質因子 $Q_n = 3$ 之 T 型（串–並–串）三元件匹配 Smith Chart 軌跡：$z_L = 1.2 - j0.6 \xrightarrow{\text{串 } C_1} A \xrightarrow{\text{並 } C_2} B \xrightarrow{\text{串 } L_3} z_{\text{in}} = 0.2 + j0.4$（教材 p.27–29，Figure 8-15）。</div>
+        <img src="matching_images/t_type_qn3.jpg" alt="T 型三元件匹配網路於 Smith Chart 上指定 Qn=3 之設計軌跡與紅色 Qn=2 等值輪廓（Figure 8-15）">
+        <div class="figure-caption">圖 4.2：指定節點品質因子 $Q_n = 3$（黑線）之 T 型（串–並–串）三元件匹配 Smith Chart 軌跡：$z_L = 1.2 - j0.6 \xrightarrow{\text{串 } C_1} A \xrightarrow{\text{並 } C_2} B \xrightarrow{\text{串 } L_3} z_{\text{in}} = 0.2 + j0.4$，並以<strong>紅線疊加 $Q_n = 2$ 輪廓</strong>（恰好通過 $z_{\text{in}} = 0.2 + j0.4$，因其 $|0.4|/0.2 = 2$）（教材 p.27–29，Figure 8-15）。</div>
       </div>
 
       <div class="callout example">
-        <div class="callout-title">實戰詳解（對照圖 4.1）：T 型三元件匹配設計（$Q_n = 3$，$f = 1\text{ GHz}$，$Z_0 = 50\,\Omega$）</div>
+        <div class="callout-title">實戰詳解（對照圖 4.2）：T 型三元件匹配設計（$Q_n = 3$，$f = 1\text{ GHz}$，$Z_0 = 50\,\Omega$）</div>
         <p><strong>題目</strong>：將負載 $Z_L = 60 - j30\,\Omega$（正規化 $z_L = 1.2 - j0.6$）匹配至目標輸入阻抗 $Z_{\text{in}} = 10 + j20\,\Omega$（正規化 $z_{\text{in}} = 0.2 + j0.4$），並規定最大節點品質因子為 $Q_n = 3$。</p>
         <p><strong>解題核心策略</strong>：畫出上下兩條 <strong>$Q_n = 3$ 等品質因子輪廓圓弧</strong>，再從目標端 $z_{\text{in}}$ 所在之等 $r$ 圓倒推決定中間交點 $B$ 與 $A$：</p>
         <ol>

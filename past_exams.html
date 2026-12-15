@@ -146,6 +146,7 @@
       <a href="ch07_mixer.html">Ch.7 混頻器</a>
       <a href="ch08_oscillators.html">Ch.8 振盪器</a>
       <a class="active" href="past_exams.html">考古題精解</a>
+      <a href="mock_exam.html">模擬試題</a>
     </nav>
   </header>
 
@@ -395,6 +396,12 @@
           <ul>
             <li><strong>極限驗算</strong>：$\omega \to 0$（DC）電容開路 $\Rightarrow S_{11}=0, S_{21}=1$（全穿透）；$\omega \to \infty$ 電容短路 $\Rightarrow S_{11}=-1, S_{21}=0$（全反射且反相）。</li>
             <li><strong>無損檢驗</strong>：$|S_{11}|^2 + |S_{21}|^2 = \frac{(\omega C Z_0)^2 + 4}{4 + (\omega C Z_0)^2} = 1$，完全符合無損網路能量守恆！</li>
+            <li><strong>純串／並聯元件 $S_{21}$ 與 $S_{11}$ 必背速算式</strong>：
+              <ul>
+                <li>純並聯元件（$V_2 = V_1$）$\Longrightarrow\; S_{21} = \mathbf{1 + S_{11}}$</li>
+                <li>純串聯元件（$I_2 = -I_1$）$\Longrightarrow\; S_{21} = \mathbf{1 - S_{11}}$</li>
+              </ul>
+            </li>
             <li><strong>延伸記憶</strong>：若改考「<strong>串聯電感 $L$ 或串聯阻抗 $Z$</strong>」，則 $S_{11} = \frac{Z}{Z + 2Z_0}$、$S_{21} = \frac{2Z_0}{Z + 2Z_0}$；並聯導納 $Y$ 則為 $S_{11} = \frac{-Y Z_0}{2 + Y Z_0}$、$S_{21} = \frac{2}{2 + Y Z_0}$。</li>
           </ul>
         </div>
@@ -1316,8 +1323,8 @@
             </tr>
             <tr>
               <td><strong>無損傳輸線</strong></td>
-              <td>$\Gamma(-L) = \Gamma_0 e^{-j2\beta L}$, $\text{VSWR}=\dfrac{1+|\Gamma_0|}{1-|\Gamma_0|}$<br>$Z_{\text{in}}(-L) = Z_0\dfrac{Z_L + jZ_0\tan(\beta L)}{Z_0 + jZ_L\tan(\beta L)}$</td>
-              <td>往源移動是<strong>負相位 $-2\beta L$</strong>；無損線全線 VSWR 相同</td>
+              <td>$V(z) = V^+ e^{-j\beta z} + V^- e^{+j\beta z},\quad I(z) = \dfrac{V^+}{Z_0}e^{-j\beta z} - \dfrac{V^-}{Z_0}e^{+j\beta z}$<br>$\Gamma(-L) = \Gamma_0 e^{-j2\beta L}$, $\text{VSWR}=\dfrac{1+|\Gamma_0|}{1-|\Gamma_0|}$<br>$Z_{\text{in}}(-L) = Z_0\dfrac{Z_L + jZ_0\tan(\beta L)}{Z_0 + jZ_L\tan(\beta L)}$</td>
+              <td>反射電流 $I^-$ 為<strong>負號</strong>；往源移動是<strong>負相位 $-2\beta L$</strong>；無損線全線 VSWR 相同</td>
             </tr>
             <tr>
               <td><strong>可用功率 $P_{\text{avs}}$</strong></td>

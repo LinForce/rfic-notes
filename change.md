@@ -8,7 +8,7 @@
 
 | 日期 | Commit | 推送狀態 | 摘要 |
 | :---: | :---: | :---: | :--- |
-| 2026-12-15 | *(待 Commit)* | 未 Push | Ch.6 新增三階交互調變失真（IMD3）雙音頻譜與公式圖（`amplifier_images/imd3_spectrum.jpg`） |
+| 2026-12-15 | *(待 Commit)* | 未 Push | Ch.4 新增等 $Q_n$ 輪廓圖並於 T 型圖疊加紅色 $Q_n=2$；Ch.6 新增 IMD3 頻譜圖；考古題 2009 Q3 新增純並聯／純串聯 $S_{21}$ 速算式 |
 | 2026-12-14 | *(待 Commit)* | 未 Push | Ch.4 補齊 $Z_A/Y_A$ 與 T 型 $Q_n=3$ 軌跡圖；Ch.6 新增梅森公式、代數法 $\Gamma_{\text{in}}$ 與可用功率 $P_A$；考古題新增常見波形 RMS 電壓速查表 |
 | 2026-12-13 | *(待 Commit)* | 未 Push | Ch.3 新增 Y-Smith Chart 對照圖，並將原複雜總圖拆分為「開／短路導線圖解」與「串／並聯元件移動圖解」兩張精簡圖 |
 | 2026-12-12 | *(待 Commit)* | 未 Push | Ch.1 新增 EVM、Link Budget 與 1.4 早期／超外差接收機共 7 張架構圖（`transceiver_images/`） |
@@ -29,8 +29,10 @@
 
 ### 2026-12-15 · *(待 Commit)*（未 Push）
 - **修改檔案**：
+  - `matching_images/constant_qn_contours.jpg`、`matching_images/t_type_qn3.jpg`、`ch04_matching.html`：於 4.3 節新增等 $Q_n$ 輪廓圖（圖 4.1，$Q_n = 0.3, 1, 3, 10$）；於 4.4 節 T 型匹配軌跡圖（順延為圖 4.2）精準疊加紅色 $Q_n = 2$ 上下輪廓弧線並更新圖說。
   - `amplifier_images/imd3_spectrum.jpg`：新增雙音測試之三階交互調變失真（3rd-order IMD）頻譜與公式定義圖。
   - `ch06_rf_amplifier.html`：於 6.5 節非線性失真插入圖 6.2 並補上 $\text{IMD}_3[\text{dB}] = P_{\text{out}}(f_2) - P_{\text{out}}(2f_2-f_1)$ 定義說明。
+  - `past_exams.html`：於 2009 Q3「考點與快速物理驗算」補上純並聯元件（$V_2 = V_1 \Rightarrow S_{21} = 1 + S_{11}$）與純串聯元件（$I_2 = -I_1 \Rightarrow S_{21} = 1 - S_{11}$）兩行速算式；於 Part III 必背公式表「無損傳輸線」補上行波電壓與電流通解 $V(z), I(z)$。
   - `change.md`：記錄本次新增改動。
 
 ### 2026-12-14 · *(待 Commit)*（未 Push）
