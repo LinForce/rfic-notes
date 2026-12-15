@@ -255,7 +255,12 @@
       <h2 id="s5">6.5 非線性失真、動態範圍與多級串接（p.39–43）</h2>
       <ul>
         <li><strong>$P_{1\text{dB}}$（1 dB 增益壓縮點）</strong>：小訊號增益因飽和下降 1 dB 時的輸入或輸出功率。</li>
-        <li><strong>三階交互調變失真（IMD3）與三階截點（IP3）（p.40–41）</strong>：輸入雙音頻率 $f_1, f_2$ 產生落於帶內的三階交互調變產物 $2f_1-f_2$ 與 $2f_2-f_1$（斜率為 3:1，基頻為 1:1），兩延長線交點即三階截點（輸入端記為 IIP3、輸出端記為 OIP3），且一般近似 $\text{IP}_3 \approx P_{1\text{dB}} + 9.6\text{ dB}$。</li>
+        <li><strong>三階交互調變失真（IMD3）與三階截點（IP3）（p.40–41）</strong>：輸入雙音頻率 $f_1, f_2$ 產生緊鄰載波、落於通帶內且難以濾除的三階交互調變產物 $2f_1-f_2$ 與 $2f_2-f_1$（功率隨輸入斜率為 3:1，基頻為 1:1）。以輸出基頻與三階互調功率差定義 $\text{IMD}_3[\text{dB}] = P_{\text{out}}(f_2)[\text{dBm}] - P_{\text{out}}(2f_2 - f_1)[\text{dBm}]$；兩延長線交點即三階截點（輸入端記為 IIP3、輸出端記為 OIP3），且一般近似 $\text{IP}_3 \approx P_{1\text{dB}} + 9.6\text{ dB}$。
+          <div class="figure-box">
+            <img src="amplifier_images/imd3_spectrum.jpg" alt="雙音測試之三階交互調變失真（3rd-order IMD）輸出頻譜與定義公式（教材 p.40）" style="max-width: 600px;">
+            <div class="figure-caption">圖 6.2：雙音輸入（$f_1, f_2$）產生之三階交互調變失真（$\text{IMD}_3$）輸出頻譜位置（$2f_1-f_2,\ 2f_2-f_1$）與 dB 定義式（教材 p.40）。</div>
+          </div>
+        </li>
         <li><strong>動態範圍（p.42）</strong>：輸出雜訊功率 $P_{n,\text{out}} = k T B G F$（其中 $k$ 為波茲曼常數 $1.38\times 10^{-23}\text{ J/K}$、$T$ 為絕對溫度、$B$ 為系統頻寬、$G$ 為功率增益），最小可偵測輸出功率 $P_{\text{out,mds}} = P_{n,\text{out}} + X\text{ dB}$（$X\text{ dB}$ 為最低訊噪比門檻，常取 $X=3\text{ dB}$），則線性動態範圍 $d_R = P_{\text{out,1dB}} - P_{\text{out,mds}}$（$P_{\text{out,1dB}}$ 為輸出 1 dB 壓縮點），無雜散動態範圍（SFDR）$d_f = \frac{2}{3}(\text{OIP}_3 - P_{\text{out,mds}})$。</li>
         <li><strong>多級串接公式（Friis 公式與串接 IIP3，p.43）</strong>：
           $$F_{\text{total}} = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1 G_2} + \cdots$$
